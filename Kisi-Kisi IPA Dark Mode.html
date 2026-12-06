@@ -1,0 +1,1743 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Latihan IPA Semester 1</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            canvas: '#0C0D10',
+            surface: '#14161B',
+            elevated: '#1C1F26',
+            border: '#272A34',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #0C0D10;
+      color: #E4E4E7;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: #0C0D10; }
+    ::-webkit-scrollbar-thumb { background: #272A34; border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3F3F46; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-in {
+      animation: fadeIn 0.22s ease-out forwards;
+    }
+
+    /* Radio option smooth focus */
+    .option-btn {
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+    .option-btn:active:not(:disabled) {
+      transform: scale(0.995);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-zinc-700 selection:text-white">
+
+  <!-- Minimalist Top Navigation Bar -->
+  <header class="w-full bg-[#0C0D10]/90 backdrop-blur-md border-b border-[#272A34] sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      
+      <!-- Brand / Title -->
+      <div class="flex items-center gap-3">
+        <div class="w-2.5 h-2.5 rounded-full bg-emerald-400"></div>
+        <h1 class="text-sm sm:text-base font-semibold tracking-tight text-zinc-100">
+          Kisi-Kisi IPA <span class="text-zinc-500 font-normal ml-1">/ Semester 1</span>
+        </h1>
+      </div>
+
+      <!-- Compact Live Metrics & Reset -->
+      <div class="flex items-center gap-4 sm:gap-6">
+        <div class="hidden sm:flex items-center gap-4 text-xs font-mono text-zinc-400">
+          <span title="Benar" class="flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+            <span id="stats-correct" class="text-zinc-200 font-semibold">0</span> Benar
+          </span>
+          <span title="Salah" class="flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span>
+            <span id="stats-incorrect" class="text-zinc-200 font-semibold">0</span> Salah
+          </span>
+          <span class="text-zinc-700">|</span>
+          <span class="text-zinc-200 font-semibold">Skor: <span id="stats-score" class="text-emerald-400">0</span></span>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <span id="timer-text" class="font-mono text-xs text-zinc-400 bg-[#14161B] border border-[#272A34] px-2.5 py-1.5 rounded-lg">
+            00:00:00
+          </span>
+          <button onclick="openResetModal()" title="Ulangi Ujian" class="p-2 rounded-lg bg-[#14161B] hover:bg-[#1C1F26] border border-[#272A34] text-zinc-400 hover:text-zinc-100 transition-colors">
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+    </div>
+    <!-- Thin Progress Line -->
+    <div class="w-full h-[2px] bg-[#14161B]">
+      <div id="progress-bar" class="h-full bg-zinc-200 transition-all duration-300 w-0"></div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10">
+    
+    <!-- Mobile Compact Score Bar -->
+    <div class="flex sm:hidden items-center justify-between bg-[#14161B] border border-[#272A34] rounded-xl px-4 py-2.5 mb-5 text-xs font-mono">
+      <div class="flex items-center gap-3">
+        <span class="text-emerald-400"><b id="m-correct">0</b> Benar</span>
+        <span class="text-rose-400"><b id="m-incorrect">0</b> Salah</span>
+      </div>
+      <div class="text-zinc-300">Skor: <b id="m-score" class="text-white">0</b></div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      
+      <!-- Left Column: Focused Question Sheet (8 cols) -->
+      <div class="lg:col-span-8 flex flex-col">
+        
+        <!-- Sheet Header -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <div class="flex items-center gap-2.5">
+            <span id="question-counter" class="font-mono text-xs font-semibold text-zinc-100 bg-[#1C1F26] border border-[#272A34] px-3 py-1.5 rounded-lg">
+              01 / 80
+            </span>
+            <span id="question-topic-badge" class="text-xs font-medium text-zinc-400">
+              Biologi • Pencernaan
+            </span>
+          </div>
+
+          <!-- Clean Segmented Mode Switcher -->
+          <div id="mode-toggle-container" class="inline-flex bg-[#14161B] p-1 rounded-lg border border-[#272A34]">
+            <button type="button" id="tab-pg" onclick="setMode('pg')" class="px-3 py-1 rounded-md text-xs font-medium transition-colors bg-[#272A34] text-white">
+              Pilihan Ganda
+            </button>
+            <button type="button" id="tab-input" onclick="setMode('input')" class="px-3 py-1 rounded-md text-xs font-medium transition-colors text-zinc-400 hover:text-zinc-200">
+              Mode Hafalan
+            </button>
+          </div>
+        </div>
+
+        <!-- Question Card -->
+        <div class="bg-[#14161B] border border-[#272A34] rounded-2xl p-5 sm:p-8">
+          <div id="current-question-container" class="fade-in">
+            <!-- Rendered by JS -->
+          </div>
+
+          <!-- Action & Navigation Bar -->
+          <div class="mt-8 pt-6 border-t border-[#272A34] flex flex-col sm:flex-row items-center justify-between gap-4">
+            
+            <!-- Prev / Next -->
+            <div class="flex items-center gap-2 w-full sm:w-auto">
+              <button onclick="prevQuestion()" id="btn-prev" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-medium bg-[#1C1F26] hover:bg-[#272A34] text-zinc-300 border border-[#272A34] transition-colors disabled:opacity-30 disabled:pointer-events-none">
+                <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Sebelumnya
+              </button>
+              <button onclick="nextQuestion()" id="btn-next" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-medium bg-[#1C1F26] hover:bg-[#272A34] text-zinc-300 border border-[#272A34] transition-colors disabled:opacity-30 disabled:pointer-events-none">
+                Selanjutnya <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+
+            <!-- Primary Actions -->
+            <div class="flex items-center gap-2.5 w-full sm:w-auto justify-end">
+              <button onclick="revealHint()" id="btn-hint" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-medium bg-transparent hover:bg-amber-500/10 text-amber-400/90 border border-amber-500/30 transition-colors">
+                <i data-lucide="help-circle" class="w-3.5 h-3.5"></i> Hint & Jawaban
+              </button>
+              <button onclick="reverseAnswer()" id="btn-reverse" class="hidden flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold bg-[#1C1F26] hover:bg-[#272A34] text-zinc-100 border border-zinc-600 transition-colors">
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Ubah Jawaban
+              </button>
+              <button onclick="submitAnswer()" id="btn-submit" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl text-xs font-semibold bg-zinc-100 hover:bg-white text-zinc-950 transition-colors">
+                Periksa Jawaban
+              </button>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Right Column: Clean Question Map (4 cols) -->
+      <aside class="lg:col-span-4 bg-[#14161B] border border-[#272A34] rounded-2xl p-5 sticky top-24">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Daftar Soal</h2>
+          <span id="progress-text" class="font-mono text-xs text-zinc-400">0/80</span>
+        </div>
+
+        <!-- Filter Tabs for Grid -->
+        <div class="flex gap-1.5 mb-4 text-[11px] font-medium">
+          <button onclick="filterGrid('all')" id="filter-all" class="px-2.5 py-1 rounded-md bg-[#272A34] text-zinc-100">Semua (80)</button>
+          <button onclick="filterGrid('pg')" id="filter-pg" class="px-2.5 py-1 rounded-md text-zinc-400 hover:text-zinc-200">PG (1-70)</button>
+          <button onclick="filterGrid('esai')" id="filter-esai" class="px-2.5 py-1 rounded-md text-zinc-400 hover:text-zinc-200">Esai (71-80)</button>
+        </div>
+
+        <div id="question-grid" class="grid grid-cols-6 sm:grid-cols-10 lg:grid-cols-6 gap-1.5 max-h-[340px] overflow-y-auto pr-1">
+          <!-- Grid generated by JS -->
+        </div>
+
+        <div class="mt-5 pt-4 border-t border-[#272A34] flex items-center justify-between text-[11px] text-zinc-500">
+          <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-sm bg-emerald-500/40 border border-emerald-500"></span> Benar</span>
+          <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-sm bg-rose-500/40 border border-rose-500"></span> Salah</span>
+          <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-sm bg-amber-500/40 border border-amber-500"></span> Hint (<span id="stats-hint">0</span>)</span>
+        </div>
+      </aside>
+
+    </div>
+  </main>
+
+  <!-- Minimalist Reset Confirmation Dialog -->
+  <div id="reset-modal" class="fixed inset-0 bg-black/80 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-[#14161B] border border-[#272A34] rounded-2xl max-w-sm w-full p-6 fade-in">
+      <h3 class="text-base font-semibold text-zinc-100 mb-1.5">Ulangi Sesi Ujian?</h3>
+      <p class="text-xs text-zinc-400 leading-relaxed mb-6">
+        Seluruh jawaban yang sudah dikunci, riwayat hint, dan penghitung waktu akan dikembalikan ke awal.
+      </p>
+      <div class="flex justify-end gap-2.5">
+        <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl text-xs font-medium bg-[#1C1F26] hover:bg-[#272A34] text-zinc-300 border border-[#272A34]">
+          Batal
+        </button>
+        <button onclick="confirmResetExam()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white">
+          Reset Ujian
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Clean, refined technical diagrams
+    const diagrams = {
+      q2: `
+        <div class="my-5 p-4 bg-[#0C0D10] border border-[#272A34] rounded-xl overflow-x-auto">
+          <svg viewBox="0 0 680 175" class="w-full max-w-2xl mx-auto h-auto">
+            <defs>
+              <marker id="arr-n" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#71717A"/>
+              </marker>
+              <marker id="arr-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#F87171"/>
+              </marker>
+            </defs>
+            <rect x="10" y="12" width="95" height="40" rx="6" fill="#14161B" stroke="#3F3F46" stroke-width="1.2"/>
+            <text x="57" y="36" fill="#E4E4E7" font-size="12" font-weight="500" text-anchor="middle">Mulut</text>
+            <line x1="105" y1="32" x2="132" y2="32" stroke="#71717A" stroke-width="1.5" marker-end="url(#arr-n)"/>
+
+            <rect x="137" y="12" width="115" height="40" rx="6" fill="#14161B" stroke="#3F3F46" stroke-width="1.2"/>
+            <text x="194" y="36" fill="#E4E4E7" font-size="12" font-weight="500" text-anchor="middle">Kerongkongan</text>
+            <line x1="252" y1="32" x2="279" y2="32" stroke="#71717A" stroke-width="1.5" marker-end="url(#arr-n)"/>
+
+            <rect x="284" y="12" width="100" height="40" rx="6" fill="#14161B" stroke="#3F3F46" stroke-width="1.2"/>
+            <text x="334" y="36" fill="#E4E4E7" font-size="12" font-weight="500" text-anchor="middle">Lambung</text>
+            <line x1="384" y1="32" x2="411" y2="32" stroke="#71717A" stroke-width="1.5" marker-end="url(#arr-n)"/>
+
+            <rect x="416" y="12" width="115" height="40" rx="6" fill="#1C1F26" stroke="#A1A1AA" stroke-width="1.5"/>
+            <text x="473" y="36" fill="#FFFFFF" font-size="12" font-weight="600" text-anchor="middle">Usus Halus</text>
+            <line x1="531" y1="32" x2="558" y2="32" stroke="#71717A" stroke-width="1.5" marker-end="url(#arr-n)"/>
+
+            <rect x="563" y="12" width="105" height="40" rx="6" fill="#14161B" stroke="#3F3F46" stroke-width="1.2"/>
+            <text x="615" y="36" fill="#E4E4E7" font-size="12" font-weight="500" text-anchor="middle">Usus Besar</text>
+
+            <rect x="345" y="118" width="115" height="44" rx="6" fill="#14161B" stroke="#52525B" stroke-width="1.2"/>
+            <text x="402" y="137" fill="#D4D4D8" font-size="11" font-weight="600" text-anchor="middle">Hati &amp; Empedu</text>
+            <text x="402" y="152" fill="#71717A" font-size="10" text-anchor="middle">Kelenjar</text>
+
+            <rect x="490" y="118" width="110" height="44" rx="6" fill="#14161B" stroke="#52525B" stroke-width="1.2"/>
+            <text x="545" y="144" fill="#D4D4D8" font-size="11" font-weight="600" text-anchor="middle">Pankreas</text>
+
+            <line x1="415" y1="118" x2="452" y2="57" stroke="#F87171" stroke-width="1.5" stroke-dasharray="4" marker-end="url(#arr-r)"/>
+            <line x1="530" y1="118" x2="495" y2="57" stroke="#71717A" stroke-width="1.5" marker-end="url(#arr-n)"/>
+
+            <text x="340" y="84" fill="#F87171" font-size="11" font-weight="600" text-anchor="middle">Saluran Empedu</text>
+            <text x="340" y="98" fill="#FCA5A5" font-size="10" text-anchor="middle">(Tersumbat)</text>
+          </svg>
+        </div>
+      `,
+      q5: `
+        <div class="my-5 p-4 bg-[#0C0D10] border border-[#272A34] rounded-xl flex flex-col sm:flex-row items-center justify-center gap-6">
+          <svg viewBox="0 0 220 220" class="w-40 h-40 shrink-0">
+            <path d="M 110 10 A 100 100 0 0 0 110 210 Z" fill="#10B981" fill-opacity="0.75" stroke="#0C0D10" stroke-width="3"/>
+            <path d="M 110 110 L 110 10 A 100 100 0 0 1 210 110 Z" fill="#F59E0B" fill-opacity="0.75" stroke="#0C0D10" stroke-width="3"/>
+            <path d="M 110 110 L 210 110 A 100 100 0 0 1 110 210 Z" fill="#3B82F6" fill-opacity="0.75" stroke="#0C0D10" stroke-width="3"/>
+            <text x="62" y="106" fill="#FFFFFF" font-size="11" font-weight="600" text-anchor="middle">Sayur &amp; Buah</text>
+            <text x="62" y="120" fill="#ECFDF5" font-size="11" font-weight="700" text-anchor="middle">50%</text>
+            <text x="155" y="68" fill="#FFFFFF" font-size="10" font-weight="600" text-anchor="middle">Lauk-Pauk</text>
+            <text x="155" y="82" fill="#FEF3C7" font-size="10" font-weight="700" text-anchor="middle">25%</text>
+            <text x="155" y="152" fill="#FFFFFF" font-size="10" font-weight="600" text-anchor="middle">Makanan Pokok</text>
+            <text x="155" y="166" fill="#DBEAFE" font-size="10" font-weight="700" text-anchor="middle">25%</text>
+          </svg>
+          <div class="text-xs space-y-2 text-zinc-400">
+            <p class="font-semibold text-zinc-200">Komposisi Isi Piringku</p>
+            <p>• <span class="text-emerald-400 font-medium">50%</span> Sayur & Buah (Serat, Vitamin, Mineral)</p>
+            <p>• <span class="text-amber-400 font-medium">25%</span> Lauk-Pauk (Protein Hewani & Nabati)</p>
+            <p>• <span class="text-blue-400 font-medium">25%</span> Makanan Pokok (Karbohidrat)</p>
+          </div>
+        </div>
+      `,
+      q6: `
+        <div class="my-5 p-4 bg-[#0C0D10] border border-[#272A34] rounded-xl overflow-x-auto">
+          <svg viewBox="0 0 660 76" class="w-full max-w-2xl mx-auto h-auto">
+            <defs>
+              <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#71717A"/>
+              </marker>
+            </defs>
+            <rect x="5" y="8" width="145" height="58" rx="8" fill="#14161B" stroke="#3F3F46" stroke-width="1.2"/>
+            <text x="77" y="31" fill="#E4E4E7" font-size="11" text-anchor="middle">Otot Rusuk &amp;</text>
+            <text x="77" y="45" fill="#E4E4E7" font-size="11" text-anchor="middle">Diafragma</text>
+            <text x="77" y="59" fill="#A1A1AA" font-size="10" font-weight="600" text-anchor="middle">Berkontraksi</text>
+            <line x1="150" y1="37" x2="173" y2="37" stroke="#71717A" stroke-width="1.5" marker-end="url(#arr-g)"/>
+
+            <rect x="178" y="8" width="150" height="58" rx="8" fill="#14161B" stroke="#3F3F46" stroke-width="1.2"/>
+            <text x="253" y="34" fill="#E4E4E7" font-size="11" text-anchor="middle">Tulang Rusuk Terangkat</text>
+            <text x="253" y="49" fill="#A1A1AA" font-size="10" font-weight="600" text-anchor="middle">&amp; Diafragma Datar</text>
+            <line x1="328" y1="37" x2="351" y2="37" stroke="#71717A" stroke-width="1.5" marker-end="url(#arr-g)"/>
+
+            <rect x="356" y="8" width="135" height="58" rx="8" fill="#14161B" stroke="#3F3F46" stroke-width="1.2"/>
+            <text x="423" y="34" fill="#E4E4E7" font-size="11" text-anchor="middle">Volume Rongga</text>
+            <text x="423" y="49" fill="#A1A1AA" font-size="10" font-weight="600" text-anchor="middle">Dada Membesar</text>
+            <line x1="491" y1="37" x2="514" y2="37" stroke="#71717A" stroke-width="1.5" marker-end="url(#arr-g)"/>
+
+            <rect x="519" y="8" width="135" height="58" rx="8" fill="#1C1F26" stroke="#A1A1AA" stroke-width="1.5" stroke-dasharray="4"/>
+            <text x="586" y="34" fill="#A1A1AA" font-size="10" text-anchor="middle">Proses</text>
+            <text x="586" y="49" fill="#FFFFFF" font-size="11" font-weight="600" text-anchor="middle">Selanjutnya (?)</text>
+          </svg>
+        </div>
+      `,
+      q14: `
+        <div class="my-5 p-4 bg-[#0C0D10] border border-[#272A34] rounded-xl">
+          <svg viewBox="0 0 380 175" class="w-full max-w-sm mx-auto h-auto">
+            <rect x="20" y="10" width="160" height="62" rx="6" fill="#14161B" stroke="#3F3F46" stroke-width="1.5"/>
+            <text x="100" y="38" fill="#D4D4D8" font-size="12" font-weight="600" text-anchor="middle">Serambi</text>
+            <text x="100" y="54" fill="#D4D4D8" font-size="12" font-weight="600" text-anchor="middle">Kanan</text>
+
+            <rect x="200" y="10" width="160" height="62" rx="6" fill="#14161B" stroke="#3F3F46" stroke-width="1.5"/>
+            <text x="280" y="38" fill="#D4D4D8" font-size="12" font-weight="600" text-anchor="middle">Serambi</text>
+            <text x="280" y="54" fill="#D4D4D8" font-size="12" font-weight="600" text-anchor="middle">Kiri</text>
+
+            <rect x="20" y="82" width="160" height="82" rx="6" fill="#14161B" stroke="#52525B" stroke-width="2"/>
+            <text x="100" y="118" fill="#E4E4E7" font-size="12" font-weight="600" text-anchor="middle">Bilik Kanan</text>
+            <text x="100" y="135" fill="#71717A" font-size="10" text-anchor="middle">(Dinding Tipis)</text>
+
+            <rect x="200" y="82" width="160" height="82" rx="6" fill="#1C1F26" stroke="#E4E4E7" stroke-width="6"/>
+            <text x="280" y="115" fill="#FFFFFF" font-size="12" font-weight="700" text-anchor="middle">Bilik Kiri</text>
+            <text x="280" y="132" fill="#A1A1AA" font-size="10" text-anchor="middle">(Dinding Sangat</text>
+            <text x="280" y="145" fill="#A1A1AA" font-size="10" text-anchor="middle">Tebal)</text>
+          </svg>
+        </div>
+      `,
+      q29: `
+        <div class="my-5 p-4 bg-[#0C0D10] border border-[#272A34] rounded-xl">
+          <svg viewBox="0 0 460 120" class="w-full max-w-md mx-auto h-auto">
+            <path d="M 10 108 Q 55 8 100 98 Q 145 8 190 98 Q 235 8 280 98 Q 325 8 370 98 Q 415 8 450 108 Z" fill="#272A34" fill-opacity="0.5" stroke="#A1A1AA" stroke-width="2"/>
+            <text x="230" y="72" fill="#E4E4E7" font-size="12" font-weight="600" text-anchor="middle">Lipatan Dinding Usus Halus (Vili)</text>
+            <text x="230" y="89" fill="#A1A1AA" font-size="10" text-anchor="middle">dengan Jaringan Kapiler Darah &amp; Pembuluh Kil</text>
+          </svg>
+        </div>
+      `,
+      q34: `
+        <div class="my-5 p-4 bg-[#0C0D10] border border-[#272A34] rounded-xl">
+          <svg viewBox="0 0 540 115" class="w-full max-w-lg mx-auto h-auto">
+            <circle cx="85" cy="42" r="25" fill="#272A34" stroke="#F87171" stroke-width="1.8"/>
+            <circle cx="85" cy="42" r="11" fill="#14161B"/>
+            <text x="85" y="85" fill="#E4E4E7" font-size="11" font-weight="600" text-anchor="middle">Sel A</text>
+            <text x="85" y="100" fill="#71717A" font-size="10" text-anchor="middle">(Cakram bikonkaf, tanpa inti)</text>
+
+            <circle cx="270" cy="42" r="31" fill="#272A34" stroke="#E4E4E7" stroke-width="2"/>
+            <path d="M 258 35 Q 270 23 282 35 Q 288 49 270 52 Q 252 49 258 35 Z" fill="#A1A1AA"/>
+            <text x="270" y="87" fill="#FFFFFF" font-size="11" font-weight="700" text-anchor="middle">Sel B</text>
+            <text x="270" y="102" fill="#A1A1AA" font-size="10" text-anchor="middle">(Berukuran besar, berinti sel)</text>
+
+            <polygon points="440,26 454,33 447,45 434,39" fill="#A1A1AA"/>
+            <polygon points="461,39 473,47 464,58 453,50" fill="#71717A"/>
+            <polygon points="435,50 446,54 440,65 429,59" fill="#D4D4D8"/>
+            <text x="452" y="85" fill="#E4E4E7" font-size="11" font-weight="600" text-anchor="middle">Sel C</text>
+            <text x="452" y="100" fill="#71717A" font-size="10" text-anchor="middle">(Fragmen kecil, tak berinti)</text>
+          </svg>
+        </div>
+      `,
+      q39: `
+        <div class="my-5 overflow-x-auto rounded-xl border border-[#272A34]">
+          <table class="w-full text-xs text-left text-zinc-300 font-mono">
+            <thead class="bg-[#0C0D10] text-zinc-400 border-b border-[#272A34]">
+              <tr>
+                <th class="px-4 py-2.5 font-medium">Percobaan</th>
+                <th class="px-4 py-2.5 font-medium">Gaya Tarik (N)</th>
+                <th class="px-4 py-2.5 font-medium">Perpindahan (m)</th>
+                <th class="px-4 py-2.5 font-medium">Waktu (s)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[#272A34] bg-[#14161B]">
+              <tr><td class="px-4 py-2 text-zinc-100">(1)</td><td class="px-4 py-2">60</td><td class="px-4 py-2">5</td><td class="px-4 py-2">10</td></tr>
+              <tr><td class="px-4 py-2 text-zinc-100">(2)</td><td class="px-4 py-2">80</td><td class="px-4 py-2">4</td><td class="px-4 py-2">8</td></tr>
+              <tr><td class="px-4 py-2 text-zinc-100">(3)</td><td class="px-4 py-2">100</td><td class="px-4 py-2">3</td><td class="px-4 py-2">6</td></tr>
+              <tr><td class="px-4 py-2 text-zinc-100">(4)</td><td class="px-4 py-2">150</td><td class="px-4 py-2">3</td><td class="px-4 py-2">10</td></tr>
+            </tbody>
+          </table>
+        </div>
+      `,
+      q59: `
+        <div class="my-5 overflow-x-auto rounded-xl border border-[#272A34]">
+          <table class="w-full text-xs text-left text-zinc-300 font-mono">
+            <thead class="bg-[#0C0D10] text-zinc-400 border-b border-[#272A34]">
+              <tr>
+                <th class="px-4 py-2.5 font-medium">Jenis Cairan</th>
+                <th class="px-4 py-2.5 font-medium">Massa Jenis (kg/m³)</th>
+                <th class="px-4 py-2.5 font-medium">Kedalaman (m)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[#272A34] bg-[#14161B]">
+              <tr><td class="px-4 py-2 text-zinc-100 font-sans">Cairan X (Air)</td><td class="px-4 py-2">1.000</td><td class="px-4 py-2">2</td></tr>
+              <tr><td class="px-4 py-2 text-zinc-100 font-sans">Cairan Y (Minyak)</td><td class="px-4 py-2">800</td><td class="px-4 py-2">2</td></tr>
+              <tr><td class="px-4 py-2 text-zinc-100 font-sans">Cairan Z (Air Laut)</td><td class="px-4 py-2">1.030</td><td class="px-4 py-2">2</td></tr>
+            </tbody>
+          </table>
+        </div>
+      `,
+      peredaran: `
+        <div class="my-5 p-4 bg-[#0C0D10] border border-[#272A34] rounded-xl">
+          <svg viewBox="0 0 540 200" class="w-full max-w-lg mx-auto h-auto">
+            <defs>
+              <marker id="a-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#F87171"/>
+              </marker>
+              <marker id="a-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#60A5FA"/>
+              </marker>
+            </defs>
+            <rect x="195" y="10" width="150" height="38" rx="6" fill="#14161B" stroke="#3F3F46" stroke-width="1.5"/>
+            <text x="270" y="33" fill="#E4E4E7" font-size="11" font-weight="600" text-anchor="middle">Kapiler Paru-Paru</text>
+
+            <rect x="20" y="82" width="155" height="44" rx="6" fill="#14161B" stroke="#F87171" stroke-width="1.2"/>
+            <text x="97" y="101" fill="#E4E4E7" font-size="11" font-weight="600" text-anchor="middle">Jantung Kiri</text>
+            <text x="97" y="115" fill="#71717A" font-size="10" text-anchor="middle">(Atrium &amp; Ventrikel)</text>
+
+            <rect x="365" y="82" width="155" height="44" rx="6" fill="#14161B" stroke="#60A5FA" stroke-width="1.2"/>
+            <text x="442" y="101" fill="#E4E4E7" font-size="11" font-weight="600" text-anchor="middle">Jantung Kanan</text>
+            <text x="442" y="115" fill="#71717A" font-size="10" text-anchor="middle">(Atrium &amp; Ventrikel)</text>
+
+            <rect x="195" y="152" width="150" height="38" rx="6" fill="#14161B" stroke="#3F3F46" stroke-width="1.5"/>
+            <text x="270" y="175" fill="#E4E4E7" font-size="11" font-weight="600" text-anchor="middle">Kapiler Seluruh Tubuh</text>
+
+            <line x1="195" y1="33" x2="105" y2="77" stroke="#F87171" stroke-width="1.8" marker-end="url(#a-r)"/>
+            <text x="125" y="50" fill="#FCA5A5" font-size="10" text-anchor="middle">Vena Pulmonalis</text>
+
+            <line x1="105" y1="128" x2="192" y2="170" stroke="#F87171" stroke-width="1.8" marker-end="url(#a-r)"/>
+            <text x="125" y="160" fill="#FCA5A5" font-size="10" text-anchor="middle">Aorta</text>
+
+            <line x1="348" y1="170" x2="435" y2="128" stroke="#60A5FA" stroke-width="1.8" marker-end="url(#a-b)"/>
+            <text x="415" y="160" fill="#93C5FD" font-size="10" text-anchor="middle">Vena Cava</text>
+
+            <line x1="435" y1="77" x2="348" y2="33" stroke="#60A5FA" stroke-width="1.8" marker-end="url(#a-b)"/>
+            <text x="425" y="50" fill="#93C5FD" font-size="10" text-anchor="middle">Arteri Pulmonalis</text>
+          </svg>
+        </div>
+      `,
+      katrol: `
+        <div class="my-5 p-4 bg-[#0C0D10] border border-[#272A34] rounded-xl">
+          <svg viewBox="0 0 420 200" class="w-full max-w-md mx-auto h-auto">
+            <rect x="80" y="8" width="240" height="6" rx="2" fill="#3F3F46"/>
+            <line x1="140" y1="14" x2="140" y2="40" stroke="#71717A" stroke-width="2.5"/>
+            <circle cx="140" cy="40" r="18" fill="#14161B" stroke="#A1A1AA" stroke-width="2"/>
+            <circle cx="140" cy="40" r="4" fill="#A1A1AA"/>
+            <text x="72" y="43" fill="#A1A1AA" font-size="11" text-anchor="middle">Pulei Tetap</text>
+
+            <line x1="250" y1="14" x2="250" y2="40" stroke="#71717A" stroke-width="2.5"/>
+            <circle cx="250" cy="40" r="18" fill="#14161B" stroke="#A1A1AA" stroke-width="2"/>
+            <circle cx="250" cy="40" r="4" fill="#A1A1AA"/>
+
+            <circle cx="195" cy="105" r="18" fill="#14161B" stroke="#E4E4E7" stroke-width="2"/>
+            <circle cx="195" cy="105" r="4" fill="#E4E4E7"/>
+            <text x="115" y="109" fill="#E4E4E7" font-size="11" text-anchor="middle">Pulei Bebas</text>
+
+            <line x1="122" y1="40" x2="122" y2="87" stroke="#71717A" stroke-width="1.8"/>
+            <text x="110" y="72" fill="#A1A1AA" font-size="10">①</text>
+            <line x1="158" y1="40" x2="177" y2="105" stroke="#71717A" stroke-width="1.8"/>
+            <text x="156" y="72" fill="#A1A1AA" font-size="10">②</text>
+            <line x1="213" y1="105" x2="232" y2="40" stroke="#71717A" stroke-width="1.8"/>
+            <text x="232" y="72" fill="#A1A1AA" font-size="10">③</text>
+            <line x1="268" y1="40" x2="268" y2="110" stroke="#71717A" stroke-width="1.8"/>
+            <text x="278" y="72" fill="#A1A1AA" font-size="10">Tali</text>
+
+            <line x1="302" y1="76" x2="302" y2="120" stroke="#E4E4E7" stroke-width="2"/>
+            <polygon points="297,117 307,117 302,126" fill="#E4E4E7"/>
+            <text x="312" y="98" fill="#A1A1AA" font-size="10">Gaya Kuasa</text>
+            <text x="312" y="112" fill="#FFFFFF" font-size="11" font-weight="700">F = ?</text>
+
+            <line x1="195" y1="123" x2="195" y2="142" stroke="#71717A" stroke-width="2"/>
+            <rect x="145" y="142" width="100" height="34" rx="6" fill="#1C1F26" stroke="#52525B" stroke-width="1.5"/>
+            <text x="195" y="163" fill="#FFFFFF" font-size="11" font-weight="600" text-anchor="middle">W = 900 N</text>
+            <text x="72" y="190" fill="#71717A" font-size="10" text-anchor="middle">Ketinggian Angkat h = 2 m</text>
+          </svg>
+        </div>
+      `,
+      tuas: `
+        <div class="my-5 p-4 bg-[#0C0D10] border border-[#272A34] rounded-xl">
+          <svg viewBox="0 0 440 125" class="w-full max-w-md mx-auto h-auto">
+            <line x1="40" y1="62" x2="400" y2="62" stroke="#71717A" stroke-width="5" stroke-linecap="round"/>
+            <polygon points="140,65 124,98 156,98" fill="#272A34" stroke="#E4E4E7" stroke-width="1.5"/>
+            <rect x="40" y="22" width="60" height="34" rx="6" fill="#14161B" stroke="#A1A1AA" stroke-width="1.5"/>
+            <text x="70" y="43" fill="#FFFFFF" font-size="11" font-weight="600" text-anchor="middle">W=600N</text>
+            <line x1="390" y1="65" x2="390" y2="104" stroke="#E4E4E7" stroke-width="2.5"/>
+            <polygon points="385,100 395,100 390,110" fill="#E4E4E7"/>
+            <text x="390" y="48" fill="#E4E4E7" font-size="11" font-weight="700" text-anchor="middle">F = ...?</text>
+            <text x="102" y="114" fill="#A1A1AA" font-size="10" text-anchor="middle">lb = 40 cm</text>
+            <text x="265" y="114" fill="#A1A1AA" font-size="10" text-anchor="middle">lk = 120 cm</text>
+          </svg>
+        </div>
+      `,
+      pembekuan: `
+        <div class="my-5 p-4 bg-[#0C0D10] border border-[#272A34] rounded-xl overflow-x-auto">
+          <svg viewBox="0 0 540 198" class="w-full max-w-lg mx-auto h-auto">
+            <text x="75" y="16" fill="#A1A1AA" font-size="11" font-weight="600" text-anchor="middle">Luka ↓</text>
+            <rect x="15" y="24" width="130" height="32" rx="6" fill="#14161B" stroke="#3F3F46" stroke-width="1.2"/>
+            <text x="80" y="44" fill="#E4E4E7" font-size="11" text-anchor="middle">Trombosit Pecah</text>
+
+            <line x1="145" y1="40" x2="355" y2="40" stroke="#71717A" stroke-width="1.5"/>
+            <text x="250" y="33" fill="#71717A" font-size="10" text-anchor="middle">Mengeluarkan</text>
+
+            <rect x="360" y="24" width="155" height="32" rx="6" fill="#1C1F26" stroke="#A1A1AA" stroke-width="1.5" stroke-dasharray="4"/>
+            <text x="437" y="44" fill="#FFFFFF" font-size="11" font-weight="600" text-anchor="middle">a. .....................</text>
+
+            <line x1="400" y1="56" x2="115" y2="86" stroke="#52525B" stroke-width="1.2"/>
+            <rect x="15" y="88" width="130" height="32" rx="6" fill="#14161B" stroke="#3F3F46" stroke-width="1.2"/>
+            <text x="80" y="108" fill="#E4E4E7" font-size="11" text-anchor="middle">Protrombin</text>
+
+            <line x1="145" y1="104" x2="355" y2="104" stroke="#71717A" stroke-width="1.5"/>
+            <text x="250" y="97" fill="#A1A1AA" font-size="10" text-anchor="middle">Vitamin K</text>
+            <text x="250" y="117" fill="#A1A1AA" font-size="10" text-anchor="middle">Ca++ (ion kalsium)</text>
+
+            <rect x="360" y="88" width="155" height="32" rx="6" fill="#1C1F26" stroke="#A1A1AA" stroke-width="1.5" stroke-dasharray="4"/>
+            <text x="437" y="108" fill="#FFFFFF" font-size="11" font-weight="600" text-anchor="middle">b. .....................</text>
+
+            <line x1="400" y1="120" x2="115" y2="146" stroke="#52525B" stroke-width="1.2"/>
+            <rect x="15" y="148" width="130" height="32" rx="6" fill="#1C1F26" stroke="#A1A1AA" stroke-width="1.5" stroke-dasharray="4"/>
+            <text x="80" y="168" fill="#FFFFFF" font-size="11" font-weight="600" text-anchor="middle">c. .....................</text>
+
+            <line x1="145" y1="164" x2="355" y2="164" stroke="#71717A" stroke-width="1.5"/>
+
+            <rect x="360" y="148" width="155" height="32" rx="6" fill="#14161B" stroke="#10B981" stroke-width="1.2"/>
+            <text x="437" y="168" fill="#34D399" font-size="11" font-weight="600" text-anchor="middle">Benang fibrin</text>
+            <text x="437" y="194" fill="#A1A1AA" font-size="10" text-anchor="middle">↓ Luka Tertutup</text>
+          </svg>
+        </div>
+      `
+    };
+
+    // 80 Complete Questions (70 MCQs + 10 Essays)
+    const questions = [
+      {
+        id: 1, topic: "Biologi • Pencernaan", type: "both",
+        question: "Seorang siswa melakukan uji makanan terhadap ekstrak tahu dan putih telur menggunakan reagen Biuret, lalu larutan berubah menjadi warna ungu. Zat makanan apakah yang terkandung dalam bahan tersebut?",
+        options: ["A. Karbohidrat", "B. Lemak", "C. Protein", "D. Vitamin C"],
+        answer: "C. Protein", keywords: ["protein"],
+        hint: "Reagen Biuret adalah indikator penguji kandungan Protein yang akan berubah warna menjadi ungu apabila positif mengandung ikatan peptida protein."
+      },
+      {
+        id: 2, topic: "Biologi • Pencernaan", type: "both",
+        question: "Perhatikan gambar bagan sistem pencernaan berikut! Apabila saluran empedu yang menghubungkan hati dan kantong empedu ke usus halus tersumbat batu empedu, gangguan pencernaan apakah yang paling langsung terjadi?",
+        diagram: diagrams.q2,
+        options: [
+          "A. Pencernaan amilum menjadi maltosa terhenti total",
+          "B. Proses pengemulsian lemak di usus halus terganggu",
+          "C. Penyerapan air dan pembentukan feses di usus besar berhenti",
+          "D. Pengaktifan pepsinogen menjadi pepsin di lambung gagal"
+        ],
+        answer: "B. Proses pengemulsian lemak di usus halus terganggu", keywords: ["emulsi", "pengemulsian lemak", "lemak"],
+        hint: "Cairan empedu yang dihasilkan hati berfungsi memecah gumpalan lemak besar menjadi butiran halus (emulsifikasi lemak) di usus dua belas jari sebelum dicerna enzim lipase."
+      },
+      {
+        id: 3, topic: "Biologi • Peredaran Darah", type: "both",
+        question: "Seorang pasien mengalami kondisi sesak napas ringan, cepat lelah, dan hasil uji darah menunjukkan jumlah sel darah merah normal namun kadar hemoglobin rendah (8 g/dL). Berdasarkan prinsip pengangkutan gas dalam darah, manakah penjelasan yang paling tepat?",
+        options: [
+          "A. Kapasitas darah mengikat dan mengangkut oksigen ke jaringan menurun",
+          "B. Sel darah putih tidak mampu memfagositosis bakteri penyebab infeksi",
+          "C. Tekanan osmotik plasma darah meningkat drastis sehingga darah mengental",
+          "D. Proses pembekuan darah saat terjadi luka menjadi jauh lebih lambat"
+        ],
+        answer: "A. Kapasitas darah mengikat dan mengangkut oksigen ke jaringan menurun", keywords: ["mengikat", "mengangkut oksigen", "oksigen menurun"],
+        hint: "Hemoglobin (Hb) di dalam eritrosit adalah protein pengikat oksigen (membentuk oksihemoglobin). Jika kadar Hb rendah, suplai oksigen ke sel tubuh menurun."
+      },
+      {
+        id: 4, topic: "Biologi • Zat Aditif", type: "both",
+        question: "Bahan tambahan pangan yang berfungsi mencegah terjadinya ketengikan akibat oksidasi lemak dan minyak pada makanan kemasan disebut...",
+        options: ["A. Pengemulsi", "B. Antioksidan", "C. Pemanis buatan", "D. Pengembang adonan"],
+        answer: "B. Antioksidan", keywords: ["antioksidan"],
+        hint: "Ketengikan pada makanan berminyak disebabkan oleh reaksi oksidasi. Zat penghambat oksidasi disebut Antioksidan (contoh: BHA, BHT, atau Vitamin E)."
+      },
+      {
+        id: 5, topic: "Biologi • Nutrisi", type: "both",
+        question: "Perhatikan ilustrasi komposisi piring makan bergizi seimbang berikut! Jika seseorang mengonsumsi nasi putih berlebih setiap hari namun sangat minim sayur dan buah, risiko gangguan yang paling mungkin muncul adalah...",
+        diagram: diagrams.q5,
+        options: [
+          "A. Sembelit akibat kekurangan serat serta defisiensi vitamin dan mineral",
+          "B. Kelebihan massa otot dan penurunan kadar glukosa darah secara drastis",
+          "C. Peningkatan daya tahan tubuh dan percepatan peristaltik usus",
+          "D. Penurunan tekanan darah akibat rendahnya asupan natrium"
+        ],
+        answer: "A. Sembelit akibat kekurangan serat serta defisiensi vitamin dan mineral", keywords: ["sembelit", "serat", "vitamin", "mineral"],
+        hint: "Sayur dan buah (50% porsi piring) merupakan sumber utama serat pangan untuk melancarkan pencernaan serta vitamin dan mineral."
+      },
+      {
+        id: 6, topic: "Biologi • Pernapasan", type: "both",
+        question: "Perhatikan bagan mekanisme pernapasan fase inspirasi berikut! Berdasarkan prinsip fisika gas pada sistem pernapasan manusia, peristiwa yang terjadi tepat setelah volume rongga dada membesar adalah...",
+        diagram: diagrams.q6,
+        options: [
+          "A. Tekanan udara di dalam paru-paru meningkat sehingga udara keluar",
+          "B. Tekanan udara di dalam paru-paru menurun di bawah tekanan atmosfer sehingga udara luar masuk",
+          "C. Diafragma kembali melengkung ke atas dan tulang rusuk turun",
+          "D. Difusi karbon dioksida dari alveolus ke kapiler darah berlangsung cepat"
+        ],
+        answer: "B. Tekanan udara di dalam paru-paru menurun di bawah tekanan atmosfer sehingga udara luar masuk", keywords: ["tekanan udara", "menurun", "udara luar masuk"],
+        hint: "Sesuai Hukum Boyle (P berbanding terbalik dengan V): saat volume rongga dada membesar, tekanan udara di dalam paru-paru mengecil sehingga udara dari luar mengalir masuk."
+      },
+      {
+        id: 7, topic: "Biologi • Ekskresi", type: "both",
+        question: "Organ ekskresi yang berfungsi menyaring darah untuk menghasilkan urine sekaligus menjaga keseimbangan air dan garam mineral dalam tubuh adalah...",
+        options: ["A. Hati", "B. Paru-paru", "C. Ginjal", "D. Kulit"],
+        answer: "C. Ginjal", keywords: ["ginjal"],
+        hint: "Ginjal melakukan filtrasi, reabsorpsi, dan augmentasi darah untuk membuang urea dalam bentuk urine serta mengatur osmoregulasi tubuh."
+      },
+      {
+        id: 8, topic: "Biologi • Nutrisi", type: "both",
+        question: "Seorang pelari jarak jauh mengonsumsi makanan yang kaya karbohidrat kompleks dan protein sehari sebelum lomba. Mengapa kombinasi kedua nutrisi tersebut bermanfaat bagi performanya?",
+        options: [
+          "A. Karbohidrat menyediakan cadangan glikogen energi, sedangkan protein membantu perbaikan jaringan otot",
+          "B. Karbohidrat melarutkan vitamin A, D, E, K, sedangkan protein mempercepat ekskresi keringat",
+          "C. Karbohidrat menggantikan fungsi hemoglobin, sedangkan protein menurunkan suhu tubuh",
+          "D. Karbohidrat menghambat kerja enzim pencernaan, sedangkan protein menyimpan lemak jenuh"
+        ],
+        answer: "A. Karbohidrat menyediakan cadangan glikogen energi, sedangkan protein membantu perbaikan jaringan otot", keywords: ["glikogen", "energi", "perbaikan jaringan otot", "otot"],
+        hint: "Karbohidrat adalah sumber energi utama (disimpan sebagai glikogen di otot/hati), sedangkan protein berfungsi sebagai zat pembangun dan regenerasi sel otot."
+      },
+      {
+        id: 9, topic: "Biologi • Pencernaan", type: "both",
+        question: "Pada proses pencernaan protein di lambung, pepsinogen diaktifkan menjadi pepsin oleh asam klorida (HCl). Jika produksi HCl pada lambung menurun drastis akibat gangguan sel parietal, dampak langsung terhadap pencernaan adalah...",
+        options: [
+          "A. Pencernaan awal protein menjadi pepton terhambat dan mikroorganisme patogen mudah bertahan hidup",
+          "B. Pencernaan lemak menjadi asam lemak dan gliserol di lambung berhenti",
+          "C. Penyerapan sari-sari makanan di lambung menjadi lebih cepat",
+          "D. Enzim ptialin bekerja lebih aktif memecah glukosa di lambung"
+        ],
+        answer: "A. Pencernaan awal protein menjadi pepton terhambat dan mikroorganisme patogen mudah bertahan hidup", keywords: ["protein menjadi pepton", "terhambat", "patogen"],
+        hint: "HCl lambung punya dua fungsi utama: mengaktifkan pepsinogen menjadi enzim pepsin (pemecah protein jadi pepton) dan membunuh kuman yang masuk bersama makanan."
+      },
+      {
+        id: 10, topic: "Biologi • Peredaran Darah", type: "both",
+        question: "Pembuluh darah yang membawa darah kaya oksigen dari paru-paru menuju serambi kiri jantung disebut...",
+        options: ["A. Arteri pulmonalis", "B. Aorta", "C. Vena pulmonalis", "D. Vena cava superior"],
+        answer: "C. Vena pulmonalis", keywords: ["vena pulmonalis"],
+        hint: "Semua pembuluh yang menuju jantung disebut Vena. Vena pulmonalis adalah satu-satunya vena yang membawa darah bersih kaya O2 dari paru-paru ke serambi kiri."
+      },
+      {
+        id: 11, topic: "Biologi • Zat Aditif", type: "both",
+        question: "Penggunaan pemanis buatan siklamat atau sakarin secara berlebihan dan jangka panjang pada minuman kemasan berisiko memicu masalah kesehatan karena...",
+        options: [
+          "A. Meningkatkan kadar serat kasar di dalam usus halus",
+          "B. Membebani kerja organ detoksifikasi (hati dan ginjal) serta berpotensi memicu gangguan metabolik",
+          "C. Mempercepat penyerapan kalsium dan zat besi di tulang",
+          "D. Mengubah pH darah menjadi sangat basa secara permanen"
+        ],
+        answer: "B. Membebani kerja organ detoksifikasi (hati dan ginjal) serta berpotensi memicu gangguan metabolik", keywords: ["hati", "ginjal", "detoksifikasi", "metabolik"],
+        hint: "Zat sintetis yang tidak dapat dicerna sebagai energi harus disaring dan dinetralkan oleh hati serta diekskresikan melalui ginjal."
+      },
+      {
+        id: 12, topic: "Biologi • Pencernaan", type: "both",
+        question: "Proses pencernaan makanan secara mekanik di dalam rongga mulut dibantu oleh gigi dan lidah, sedangkan pencernaan secara kimiawi dibantu oleh...",
+        options: [
+          "A. Getah lambung yang mengandung HCl",
+          "B. Enzim Tripsin dari pankreas",
+          "C. Enzim Ptialin (Amilase)",
+          "D. Cairan empedu dari hati"
+        ],
+        answer: "C. Enzim Ptialin (Amilase)", keywords: ["ptialin", "amilase"],
+        hint: "Kelenjar ludah (saliva) di mulut menghasilkan enzim ptialin/amilase yang mengubah amilum menjadi maltosa."
+      },
+      {
+        id: 13, topic: "Biologi • Pernapasan", type: "both",
+        question: "Bagian sistem pernapasan manusia yang memiliki struktur bercabang seperti ranting pohon dan berakhir pada gelembung-gelembung udara tempat pertukaran gas adalah...",
+        options: ["A. Laring dan faring", "B. Trakea dan epiglotis", "C. Bronkiolus dan alveolus", "D. Rongga hidung dan sinus"],
+        answer: "C. Bronkiolus dan alveolus", keywords: ["bronkiolus", "alveolus"],
+        hint: "Cabang bronkus yang halus disebut bronkiolus, dan ujungnya berupa kantung udara berdinding tipis yang dikelilingi kapiler disebut alveolus."
+      },
+      {
+        id: 14, topic: "Biologi • Peredaran Darah", type: "both",
+        question: "Perhatikan gambar skema empat ruang jantung manusia berikut! Mengapa dinding otot bilik kiri (ventrikel kiri) jauh lebih tebal dibandingkan dinding bilik kanan?",
+        diagram: diagrams.q14,
+        options: [
+          "A. Bilik kiri harus memompa darah dengan tekanan tinggi ke seluruh tubuh, sedangkan bilik kanan hanya ke paru-paru",
+          "B. Bilik kiri menampung darah kotor dari seluruh tubuh dalam volume yang jauh lebih besar",
+          "C. Bilik kiri berfungsi menyaring karbon dioksida sebelum darah dialirkan ke aorta",
+          "D. Bilik kiri tidak memiliki katup jantung sehingga membutuhkan otot penahan aliran balik"
+        ],
+        answer: "A. Bilik kiri harus memompa darah dengan tekanan tinggi ke seluruh tubuh, sedangkan bilik kanan hanya ke paru-paru", keywords: ["seluruh tubuh", "tekanan tinggi", "paru-paru"],
+        hint: "Bilik kiri memompa darah melalui aorta menuju sistemik (seluruh tubuh dari kepala hingga ujung kaki), sedangkan bilik kanan hanya memompa ke paru-paru yang jaraknya dekat."
+      },
+      {
+        id: 15, topic: "Biologi • Pernapasan", type: "both",
+        question: "Seseorang mengalami kerusakan dan penebalan dinding alveolus serta kapiler di sekitarnya akibat paparan asap rokok kronis (emfisema). Bagaimana pengaruh kondisi tersebut terhadap kadar gas dalam darah arteri?",
+        options: [
+          "A. Kadar oksigen darah menurun dan kadar karbon dioksida darah meningkat akibat terhambatnya difusi",
+          "B. Kadar oksigen dan karbon dioksida darah sama-sama meningkat drastis",
+          "C. Kadar oksigen darah meningkat karena luas permukaan alveolus bertambah",
+          "D. Kadar karbon dioksida darah menurun hingga nol karena kapiler menyempit"
+        ],
+        answer: "A. Kadar oksigen darah menurun dan kadar karbon dioksida darah meningkat akibat terhambatnya difusi", keywords: ["oksigen darah menurun", "karbon dioksida", "difusi"],
+        hint: "Penebalan dinding alveolus menghambat pertukaran gas (difusi), sehingga O2 sulit masuk ke darah dan CO2 tertahan di dalam tubuh."
+      },
+      {
+        id: 16, topic: "Biologi • Nutrisi", type: "both",
+        question: "Zat gizi yang berperan utama sebagai sumber energi paling padat (menghasilkan sekitar 9 kkal/gram) sekaligus pelarut vitamin A, D, E, dan K adalah...",
+        options: ["A. Karbohidrat", "B. Protein", "C. Lemak", "D. Mineral"],
+        answer: "C. Lemak", keywords: ["lemak"],
+        hint: "1 gram lemak menghasilkan 9 kkal (lebih tinggi dari karbohidrat & protein yang 4 kkal/g), dan berfungsi melarutkan vitamin ADEK."
+      },
+      {
+        id: 17, topic: "Biologi • Zat Aditif", type: "both",
+        question: "Seorang anak sering mengonsumsi camilan berwarna merah mencolok yang dijual bebas tanpa label izin edar, kemudian mengalami sakit perut dan mual. Zat aditif berbahaya yang patut diwaspadai pada camilan tersebut adalah...",
+        options: [
+          "A. Pewarna alami antosianin dari buah naga",
+          "B. Pewarna tekstil sintetis seperti Rhodamin B",
+          "C. Pengawet alami asam sitrat",
+          "D. Pengental alami agar-agar"
+        ],
+        answer: "B. Pewarna tekstil sintetis seperti Rhodamin B", keywords: ["rhodamin", "pewarna tekstil"],
+        hint: "Rhodamin B adalah pewarna sintetis untuk tekstil/kertas yang menghasilkan warna merah menyala mencolok dan bersifat toksik/karsinogenik jika tertelan."
+      },
+      {
+        id: 18, topic: "Biologi • Metabolisme", type: "both",
+        question: "Seseorang yang berpuasa selama 14 jam tanpa asupan makanan secara bertahap tetap mampu mempertahankan kadar glukosa darahnya. Proses metabolisme manakah yang berperan menjaga kadar glukosa darah setelah cadangan glikogen hati mulai menipis?",
+        options: [
+          "A. Glukoneogenesis di hati dengan mengubah asam amino dan gliserol menjadi glukosa",
+          "B. Glikogenesis di otot rangka dengan menyimpan kelebihan glukosa darah",
+          "C. Emulsifikasi lemak oleh kantong empedu di dalam rongga mulut",
+          "D. Fermentasi selulosa oleh bakteri di lambung"
+        ],
+        answer: "A. Glukoneogenesis di hati dengan mengubah asam amino dan gliserol menjadi glukosa", keywords: ["glukoneogenesis", "asam amino", "gliserol"],
+        hint: "Glukoneogenesis berarti pembentukan glukosa baru dari sumber non-karbohidrat (seperti asam amino dan gliserol) di dalam hati saat tubuh berpuasa."
+      },
+      {
+        id: 19, topic: "Biologi • Pencernaan", type: "both",
+        question: "Enzim yang dihasilkan oleh kelenjar ludah di rongga mulut untuk memecah amilum (zat tepung) menjadi maltosa adalah...",
+        options: ["A. Pepsin", "B. Renin", "C. Ptialin (Amilase)", "D. Tripsin"],
+        answer: "C. Ptialin (Amilase)", keywords: ["ptialin", "amilase"],
+        hint: "Enzim ptialin (amilase ludah) bekerja optimal pada pH netral di rongga mulut untuk menghidrolisis amilum menjadi disakarida (maltosa)."
+      },
+      {
+        id: 20, topic: "Biologi • Peredaran Darah", type: "both",
+        question: "Komponen darah yang berperan paling utama dalam proses pembekuan darah untuk menghentikan perdarahan saat terjadi luka pada pembuluh darah adalah...",
+        options: [
+          "A. Eritrosit dan hemoglobin",
+          "B. Leukosit dan antibodi",
+          "C. Trombosit dan protein fibrinogen",
+          "D. Albumin dan globulin"
+        ],
+        answer: "C. Trombosit dan protein fibrinogen", keywords: ["trombosit", "fibrinogen"],
+        hint: "Keping darah (trombosit) yang pecah akan memicu rangkaian reaksi yang mengubah protein plasma fibrinogen menjadi benang-benang fibrin penutup luka."
+      },
+      {
+        id: 21, topic: "Biologi • Ekskresi", type: "both",
+        question: "Seorang pasien mengalami gagal ginjal kronis sehingga terjadi penumpukan limbah nitrogen. Selain gangguan pembuangan urine, penderita gagal ginjal kronis juga sering mengalami anemia berat. Mengapa hal tersebut terjadi?",
+        options: [
+          "A. Ginjal gagal memproduksi hormon eritropoietin yang merangsang sumsum tulang membentuk sel darah merah",
+          "B. Ginjal menyaring seluruh sel darah merah dan membuangnya bersama urine",
+          "C. Urea di dalam darah menghancurkan seluruh trombosit dalam hitungan menit",
+          "D. Penurunan tekanan darah di ginjal menghentikan penyerapan zat besi di lambung"
+        ],
+        answer: "A. Ginjal gagal memproduksi hormon eritropoietin yang merangsang sumsum tulang membentuk sel darah merah", keywords: ["eritropoietin", "sumsum tulang", "sel darah merah"],
+        hint: "Selain menyaring darah, ginjal memproduksi hormon eritropoietin (EPO) yang memberi sinyal pada sumsum tulang merah untuk memproduksi eritrosit."
+      },
+      {
+        id: 22, topic: "Biologi • Ekskresi & Pernapasan", type: "both",
+        question: "Zat sisa metabolisme yang dikeluarkan oleh paru-paru manusia setiap kali mengembuskan napas (ekspirasi) adalah...",
+        options: [
+          "A. Urea dan asam urat",
+          "B. Karbon dioksida dan uap air",
+          "C. Bilirubin dan garam mineral",
+          "D. Amonia dan glukosa"
+        ],
+        answer: "B. Karbon dioksida dan uap air", keywords: ["karbon dioksida", "uap air"],
+        hint: "Respirasi sel menghasilkan energi (ATP) serta zat sisa berupa gas CO2 dan H2O (uap air) yang dibuang lewat paru-paru."
+      },
+      {
+        id: 23, topic: "Biologi • Nutrisi", type: "both",
+        question: "Ketika menyusun menu makan siang bergizi seimbang untuk remaja yang aktif bersekolah dan berolahraga, pilihan menu yang paling tepat adalah...",
+        options: [
+          "A. Mi instan, kerupuk, dan minuman bersoda manis",
+          "B. Nasi merah, ikan panggang, tumis bayam, tempe, dan buah pepaya",
+          "C. Roti tawar putih dengan selai cokelat dan teh manis",
+          "D. Kentang goreng, sosis goreng, dan minuman perisa buah"
+        ],
+        answer: "B. Nasi merah, ikan panggang, tumis bayam, tempe, dan buah pepaya", keywords: ["nasi merah", "ikan", "bayam", "tempe", "pepaya"],
+        hint: "Menu seimbang mencakup karbohidrat kompleks (nasi merah), protein hewani (ikan), protein nabati (tempe), sayuran (bayam), dan buah (pepaya)."
+      },
+      {
+        id: 24, topic: "Biologi • Ekskresi", type: "both",
+        question: "Perhatikan organ tubuh manusia berikut!\n1) Kulit\n2) Hati\n3) Jantung\n4) Ginjal\n5) Paru-paru\nOrgan yang berfungsi sebagai alat ekskresi adalah...",
+        options: ["A. 1, 2, 3, dan 4", "B. 1, 3, 4 dan 5", "C. 2, 3, 4 dan 5", "D. 1, 2, 4 dan 5"],
+        answer: "D. 1, 2, 4 dan 5", keywords: ["1, 2, 4", "kulit", "hati", "ginjal", "paru-paru"],
+        hint: "Empat organ ekskresi manusia adalah Ginjal (urine), Kulit (keringat), Paru-paru (CO2 & uap air), dan Hati (empedu/urea). Jantung adalah organ peredaran darah."
+      },
+      {
+        id: 25, topic: "Biologi • Zat Aditif", type: "both",
+        question: "Bahan pengawet alami yang sering digunakan pada pembuatan ikan asin atau daging olahan tradisional dengan cara menarik air dari sel mikroba adalah...",
+        options: ["A. Natrium benzoat", "B. Formalin", "C. Garam dapur (NaCl)", "D. Mononatrium glutamat"],
+        answer: "C. Garam dapur (NaCl)", keywords: ["garam", "nacl"],
+        hint: "Garam dapur (NaCl) konsentrasi tinggi menciptakan tekanan osmotik tinggi yang menarik air keluar dari bakteri pembusuk (plasmolisis)."
+      },
+      {
+        id: 26, topic: "Biologi • Pernapasan", type: "both",
+        question: "Struktur katup tulang rawan pada pangkal tenggorokan yang berfungsi menutup saluran pernapasan saat menelan agar makanan tidak masuk ke trakea adalah...",
+        options: ["A. Pita suara", "B. Epiglotis", "C. Bronkus", "D. Pleura"],
+        answer: "B. Epiglotis", keywords: ["epiglotis"],
+        hint: "Epiglotis bertindak sebagai katup otomatis di pangkal laring yang menutup trakea saat kita menelan makanan/minuman agar tidak tersedak."
+      },
+      {
+        id: 27, topic: "Biologi • Peredaran Darah", type: "both",
+        question: "Jika seseorang mengalami penyempitan dan penyumbatan plak lemak pada pembuluh darah arteri koronaria yang menyuplai darah ke otot jantung, kondisi apakah yang paling mungkin terjadi dan mengapa?",
+        options: [
+          "A. Angina pektoris atau infark miokard (serangan jantung) karena otot jantung kekurangan suplai oksigen dan nutrisi",
+          "B. Pembesaran paru-paru karena darah mengalir terlalu cepat ke alveolus",
+          "C. Penurunan produksi cairan empedu karena hati kekurangan darah",
+          "D. Peningkatan kadar hemoglobin secara tiba-tiba di seluruh pembuluh vena"
+        ],
+        answer: "A. Angina pektoris atau infark miokard (serangan jantung) karena otot jantung kekurangan suplai oksigen dan nutrisi", keywords: ["serangan jantung", "infark miokard", "angina", "oksigen"],
+        hint: "Arteri koronaria bertugas memberi makan dan oksigen untuk otot jantung (miokardium). Penyumbatannya memicu penyakit jantung koroner/serangan jantung."
+      },
+      {
+        id: 28, topic: "Biologi • Ekskresi", type: "both",
+        question: "Bagian pada lapisan dermis kulit yang menghasilkan keringat untuk membantu menurunkan suhu tubuh serta membuang air dan garam mineral adalah...",
+        options: [
+          "A. Kelenjar minyak (sebasea)",
+          "B. Kelenjar keringat (sudorifera)",
+          "C. Folikel rambut",
+          "D. Lapisan tanduk (stratum korneum)"
+        ],
+        answer: "B. Kelenjar keringat (sudorifera)", keywords: ["kelenjar keringat", "sudorifera"],
+        hint: "Glandula sudorifera (kelenjar keringat) terletak di lapisan dermis dan bermuara pada pori-pori permukaan kulit."
+      },
+      {
+        id: 29, topic: "Biologi • Pencernaan", type: "both",
+        question: "Perhatikan ilustrasi penampang dinding usus halus berikut! Keberadaan lipatan-lipatan jonjot usus (vili) dan mikrovili pada dinding usus halus sangat penting karena...",
+        diagram: diagrams.q29,
+        options: [
+          "A. Memperluas bidang permukaan penyerapan sari-sari makanan ke pembuluh darah dan pembuluh kil",
+          "B. Menghasilkan asam klorida pekat untuk membunuh bakteri pembusuk",
+          "C. Mengaduk makanan secara mekanik seperti gerakan meremas di lambung",
+          "D. Menyimpan feses sementara sebelum dikeluarkan melalui anus"
+        ],
+        answer: "A. Memperluas bidang permukaan penyerapan sari-sari makanan ke pembuluh darah dan pembuluh kil", keywords: ["memperluas", "penyerapan", "sari-sari makanan"],
+        hint: "Vili dan mikrovili memperluas permukaan dinding usus hingga ratusan kali lipat agar absorpsi glukosa, asam amino, dan asam lemak berlangsung optimal."
+      },
+      {
+        id: 30, topic: "Biologi • Koordinasi Organ", type: "both",
+        question: "Pada saat seseorang melakukan olahraga lari cepat (sprint), frekuensi pernapasan dan denyut jantungnya meningkat secara bersamaan. Perubahan fisiologis tersebut merupakan bentuk koordinasi sistem organ untuk...",
+        options: [
+          "A. Memenuhi peningkatan kebutuhan oksigen untuk respirasi sel otot sekaligus mempercepat pembuangan karbon dioksida",
+          "B. Menurunkan suhu tubuh dengan cara menghentikan aliran darah ke kulit",
+          "C. Mengurangi tekanan darah arteri agar pembuluh kapiler tidak pecah",
+          "D. Mempercepat proses pencernaan protein di dalam usus halus"
+        ],
+        answer: "A. Memenuhi peningkatan kebutuhan oksigen untuk respirasi sel otot sekaligus mempercepat pembuangan karbon dioksida", keywords: ["kebutuhan oksigen", "respirasi sel otot", "karbon dioksida"],
+        hint: "Otot yang bekerja keras membutuhkan lebih banyak energi (ATP) dari respirasi seluler, sehingga pasokan O2 dan pembuangan CO2 harus dipercepat."
+      },
+      {
+        id: 31, topic: "Biologi • Zat Aditif", type: "both",
+        question: "Zat aditif yang ditambahkan pada masakan untuk mempertegas atau memperkuat cita rasa gurih (umami) yang sudah ada pada bahan makanan disebut...",
+        options: ["A. Pewarna", "B. Pengawet", "C. Penyedap", "D. Pengemulsi"],
+        answer: "C. Penyedap", keywords: ["penyedap"],
+        hint: "Penyedap rasa (seperti MSG atau kaldu jamur/daging alami) berfungsi memperkuat cita rasa gurih (umami) pada masakan."
+      },
+      {
+        id: 32, topic: "Biologi • Nutrisi & Darah", type: "both",
+        question: "Kekurangan asupan zat besi (Fe) dalam menu makanan sehari-hari dapat menghambat pembentukan hemoglobin di dalam sumsum tulang. Gejala klinis yang paling nyata dirasakan penderita adalah...",
+        options: [
+          "A. Mudah lelah, wajah pucat, lesu, dan sering pusing (anemia defisiensi besi)",
+          "B. Pembengkakan kelenjar tiroid di bagian leher (gondok)",
+          "C. Pengeroposan tulang dan gigi pada usia muda (osteomalasia)",
+          "D. Gangguan penglihatan pada senja hari (rabun senja)"
+        ],
+        answer: "A. Mudah lelah, wajah pucat, lesu, dan sering pusing (anemia defisiensi besi)", keywords: ["anemia", "lelah", "pucat", "lesu", "pusing"],
+        hint: "Zat besi (Fe) adalah inti pembentuk molekul hemoglobin. Kekurangannya menyebabkan anemia dengan gejala 5L (Lemah, Letih, Lesu, Lelah, Lalai)."
+      },
+      {
+        id: 33, topic: "Biologi • Ekskresi", type: "both",
+        question: "Pada tahap akhir pembentukan urine di ginjal, zat-zat sisa seperti ion hidrogen (H+), ion kalium (K+), kreatinin, dan sisa obat-obatan dipindahkan secara aktif dari kapiler peritubuler ke dalam lumen tubulus kontortus distal. Proses ini disebut...",
+        options: [
+          "A. Filtrasi glomerulus",
+          "B. Reabsorpsi obligat",
+          "C. Augmentasi (sekresi tubular)",
+          "D. Osmosis pasif"
+        ],
+        answer: "C. Augmentasi (sekresi tubular)", keywords: ["augmentasi", "sekresi tubular"],
+        hint: "Tiga tahap pembentukan urine berurutan: 1) Filtrasi (glomerulus), 2) Reabsorpsi (tubulus proksimal), dan 3) Augmentasi (tubulus distal) menghasilkan urine sesungguhnya."
+      },
+      {
+        id: 34, topic: "Biologi • Peredaran Darah", type: "both",
+        question: "Perhatikan ilustrasi tiga jenis sel darah manusia berikut! Berdasarkan ciri morfologinya, fungsi utama dari Sel B adalah...",
+        diagram: diagrams.q34,
+        options: [
+          "A. Mengangkut oksigen dari paru-paru ke seluruh sel tubuh",
+          "B. Melawan bibit penyakit (patogen) dan menjaga sistem kekebalan tubuh",
+          "C. Membentuk benang-benang fibrin saat terjadi luka terbuka",
+          "D. Mengangkut hormon dan sari makanan ke jaringan hati"
+        ],
+        answer: "B. Melawan bibit penyakit (patogen) dan menjaga sistem kekebalan tubuh", keywords: ["melawan bibit penyakit", "patogen", "kekebalan tubuh", "leukosit"],
+        hint: "Sel A adalah Eritrosit, Sel B adalah Leukosit (sel darah putih berukuran besar dan memiliki inti sel yang berperan dalam imunitas), dan Sel C adalah Trombosit."
+      },
+      {
+        id: 35, topic: "Biologi • Zat Aditif", type: "both",
+        question: "Seorang siswa membandingkan dua label kemasan produk minuman: Produk X menggunakan pewarna alami karamel dan gula tebu secukupnya, sedangkan Produk Y menggunakan pewarna sintetis tartrazin dan pemanis buatan aspartam. Jika keduanya dikonsumsi sesuai takaran, keunggulan Produk X adalah...",
+        options: [
+          "A. Lebih mudah dimetabolisme secara alami oleh tubuh dan minim risiko alergi atau akumulasi zat sintetis jangka panjang",
+          "B. Memiliki masa simpan hingga puluhan tahun tanpa perlu pengemasan kedap udara",
+          "C. Tidak mengandung kalori sama sekali sehingga dapat diminum tanpa batas",
+          "D. Mampu menyembuhkan infeksi saluran pernapasan secara langsung"
+        ],
+        answer: "A. Lebih mudah dimetabolisme secara alami oleh tubuh dan minim risiko alergi atau akumulasi zat sintetis jangka panjang", keywords: ["dimetabolisme secara alami", "minim risiko alergi", "alami"],
+        hint: "Bahan aditif alami lebih aman bagi tubuh karena mudah diuraikan dalam sistem metabolisme alami dan tidak meninggalkan residu kimia sintetis."
+      },
+      {
+        id: 36, topic: "Fisika • Usaha", type: "both",
+        question: "Perhatikan beberapa aktivitas berikut dalam kehidupan sehari-hari:\n1) Seorang atlet angkat besi menahan barbel di atas kepalanya selama 5 detik.\n2) Ibu mendorong kereta belanja dari pintu masuk menuju kasir.\n3) Seekor kuda menarik delman sejauh 2 kilometer di jalan raya.\n4) Andi mendorong tembok ruang kelas sekuat tenaga hingga berkeringat, tetapi tembok tetap diam.\nPeristiwa yang melakukan usaha menurut konsep fisika ditunjukkan oleh nomor...",
+        options: ["A. 1) dan 2)", "B. 2) dan 3)", "C. 2) dan 4)", "D. 3) dan 4)"],
+        answer: "B. 2) dan 3)", keywords: ["2", "3", "2) dan 3)"],
+        hint: "Rumus Usaha: W = F × s. Usaha bernilai tidak nol hanya jika ada gaya (F) DAN terjadi perpindahan benda (s > 0). Pada nomor 1 dan 4, perpindahan s = 0."
+      },
+      {
+        id: 37, topic: "Fisika • Usaha", type: "both",
+        question: "Dua orang siswa bekerja sama memindahkan sebuah lemari buku di ruang perpustakaan sejauh 4 meter. Siswa pertama mendorong dengan gaya 140 N dan siswa kedua menarik dari arah yang sama dengan gaya 110 N. Besar usaha total yang dilakukan kedua siswa tersebut adalah...",
+        options: ["A. 120 Joule", "B. 440 Joule", "C. 560 Joule", "D. 1.000 Joule"],
+        answer: "D. 1.000 Joule", keywords: ["1000", "1.000"],
+        hint: "Gaya searah dijumlahkan: F_total = 140 N + 110 N = 250 N. Usaha W = F_total × s = 250 N × 4 m = 1.000 Joule."
+      },
+      {
+        id: 38, topic: "Fisika • Usaha", type: "both",
+        question: "Sebuah peti bermassa 20 kg ditarik di atas lantai kasar dengan gaya mendatar sebesar 120 N sehingga berpindah sejauh 5 meter. Jika selama bergerak timbul gaya gesek lantai sebesar 30 N, usaha total (usaha bersih) yang bekerja pada peti tersebut adalah...",
+        options: ["A. 150 Joule", "B. 450 Joule", "C. 600 Joule", "D. 750 Joule"],
+        answer: "B. 450 Joule", keywords: ["450"],
+        hint: "Gaya gesek berlawanan arah gerak: F_bersih = 120 N - 30 N = 90 N. Usaha bersih W = 90 N × 5 m = 450 Joule."
+      },
+      {
+        id: 39, topic: "Fisika • Usaha", type: "both",
+        question: "Perhatikan tabel data percobaan pemindahan balok kayu pada lintasan datar berikut! Pasangan percobaan yang menghasilkan besar usaha yang sama ditunjukkan oleh nomor...",
+        diagram: diagrams.q39,
+        options: [
+          "A. Percobaan (1) dan (2)",
+          "B. Percobaan (1) dan (3)",
+          "C. Percobaan (2) dan (4)",
+          "D. Percobaan (3) dan (4)"
+        ],
+        answer: "B. Percobaan (1) dan (3)", keywords: ["1", "3", "(1) dan (3)"],
+        hint: "Hitung W = F × s (waktu tidak memengaruhi besar usaha): (1) 60×5 = 300 J; (2) 80×4 = 320 J; (3) 100×3 = 300 J; (4) 150×3 = 450 J."
+      },
+      {
+        id: 40, topic: "Fisika • Daya", type: "both",
+        question: "Seorang pekerja bangunan mengangkat karung semen bermassa 40 kg dari lantai dasar ke lantai dua setinggi 4 meter dalam waktu 20 sekon. Jika percepatan gravitasi bumi g = 10 m/s², daya yang dikeluarkan pekerja tersebut adalah...",
+        options: ["A. 80 Watt", "B. 160 Watt", "C. 800 Watt", "D. 1.600 Watt"],
+        answer: "A. 80 Watt", keywords: ["80"],
+        hint: "Usaha W = m × g × h = 40 × 10 × 4 = 1.600 J. Daya P = W / t = 1.600 J / 20 s = 80 Watt."
+      },
+      {
+        id: 41, topic: "Fisika • Energi Kinetik", type: "both",
+        question: "Sebuah mobil balap mainan bermassa 2 kg melaju lurus di lintasan dengan kecepatan 6 m/s. Besar energi kinetik yang dimiliki mobil mainan tersebut adalah...",
+        options: ["A. 12 Joule", "B. 24 Joule", "C. 36 Joule", "D. 72 Joule"],
+        answer: "C. 36 Joule", keywords: ["36"],
+        hint: "Rumus Energi Kinetik: Ek = ½ × m × v² = ½ × 2 × (6)² = 1 × 36 = 36 Joule."
+      },
+      {
+        id: 42, topic: "Fisika • Energi Potensial", type: "both",
+        question: "Buah kelapa bermassa 1,5 kg menggantung pada tangkainya di ketinggian 8 meter dari permukaan tanah. Jika percepatan gravitasi bumi g = 10 m/s², energi potensial gravitasi buah kelapa tersebut adalah...",
+        options: ["A. 12 Joule", "B. 80 Joule", "C. 120 Joule", "D. 150 Joule"],
+        answer: "C. 120 Joule", keywords: ["120"],
+        hint: "Rumus Energi Potensial: Ep = m × g × h = 1,5 kg × 10 m/s² × 8 m = 120 Joule."
+      },
+      {
+        id: 43, topic: "Fisika • Perubahan Energi", type: "both",
+        question: "Seorang pelari berlari sejauh 1 km setelah selesai sarapan pagi. Urutan perubahan bentuk energi yang terjadi pada pelari tersebut adalah...",
+        options: [
+          "A. Energi kinetik → energi potensial → energi listrik",
+          "B. Energi potensial → energi kinetik → energi listrik",
+          "C. Energi listrik → energi kinetik → energi potensial",
+          "D. Energi kimia → energi potensial → energi kinetik"
+        ],
+        answer: "D. Energi kimia → energi potensial → energi kinetik", keywords: ["kimia", "potensial", "kinetik"],
+        hint: "Makanan menyimpan energi kimia yang diubah tubuh menjadi energi potensial otot untuk menghasilkan gerak (energi kinetik)."
+      },
+      {
+        id: 44, topic: "Fisika • Energi Mekanik", type: "both",
+        question: "Sebuah bola besi bermassa 0,5 kg jatuh bebas dari atap gedung setinggi 20 meter tanpa kecepatan awal (g = 10 m/s²). Besar energi kinetik bola besi tepat saat berada pada ketinggian 5 meter di atas tanah adalah...",
+        options: ["A. 25 Joule", "B. 50 Joule", "C. 75 Joule", "D. 100 Joule"],
+        answer: "C. 75 Joule", keywords: ["75"],
+        hint: "Hukum Kekekalan Energi Mekanik: Ek₂ = Ep₁ - Ep₂ = m·g·(h₁ - h₂) = 0,5 × 10 × (20 - 5) = 5 × 15 = 75 Joule."
+      },
+      {
+        id: 45, topic: "Fisika • Energi Mekanik", type: "both",
+        question: "Seorang pemain sepatu roda meluncur dari puncak lintasan melengkung (titik A) menuju lembah lintasan (titik B), lalu naik kembali ke titik C yang lebih rendah dari titik A. Dengan mengabaikan gesekan udara dan roda, pernyataan yang tepat mengenai energi mekanik pemain tersebut adalah...",
+        options: [
+          "A. Energi mekanik di titik B paling besar karena kecepatannya maksimal",
+          "B. Energi potensial di titik B bernilai maksimal dan energi kinetiknya nol",
+          "C. Jumlah energi potensial dan energi kinetik di titik A, B, dan C selalu tetap",
+          "D. Energi mekanik di titik A lebih kecil dibandingkan energi mekanik di titik C"
+        ],
+        answer: "C. Jumlah energi potensial dan energi kinetik di titik A, B, dan C selalu tetap", keywords: ["tetap", "konstan", "jumlah energi potensial dan energi kinetik"],
+        hint: "Jika gesekan diabaikan, berlaku Hukum Kekekalan Energi Mekanik: EM = Ep + Ek selalu konstan (tetap) di setiap titik lintasan."
+      },
+      {
+        id: 46, topic: "Fisika • Energi Kinetik", type: "both",
+        question: "Dua buah kendaraan, yaitu sepeda motor bermassa 150 kg dan mobil bermassa 1.200 kg, bergerak di jalan tol dengan kecepatan yang sama yaitu 20 m/s. Perbandingan energi kinetik antara sepeda motor dan mobil adalah...",
+        options: ["A. 1 : 4", "B. 1 : 8", "C. 4 : 1", "D. 8 : 1"],
+        answer: "B. 1 : 8", keywords: ["1 : 8", "1:8"],
+        hint: "Karena kecepatan (v) sama, perbandingan Ek sebanding langsung dengan massanya: 150 : 1.200 (bagi 150) = 1 : 8."
+      },
+      {
+        id: 47, topic: "Fisika • Pesawat Sederhana", type: "both",
+        question: "Perhatikan kelompok peralatan rumah tangga berikut:\n1) Pembuka tutup botol\n2) Gunting kain\n3) Pinset\n4) Gerobak dorong beroda satu\nPeralatan yang bekerja berdasarkan prinsip tuas (pengungkit) jenis kedua, di mana beban berada di antara titik tumpu dan kuasa, ditunjukkan oleh nomor...",
+        options: ["A. 1) dan 2)", "B. 1) dan 4)", "C. 2) dan 3)", "D. 3) dan 4)"],
+        answer: "B. 1) dan 4)", keywords: ["1", "4", "1) dan 4)"],
+        hint: "Tuas jenis ke-2 (Tumpu - Beban - Kuasa): Pembuka tutup botol, gerobak dorong roda satu, dan pemecah kemiri. Gunting = jenis 1, Pinset = jenis 3."
+      },
+      {
+        id: 48, topic: "Fisika • Pesawat Sederhana", type: "both",
+        question: "Sebuah tuas sepanjang 2,5 meter digunakan untuk mengungkit batu seberat 600 N. Jika jarak titik tumpu ke beban (lengan beban) adalah 0,5 meter, gaya kuasa minimal yang diperlukan untuk mengangkat batu tersebut adalah...",
+        options: ["A. 120 N", "B. 150 N", "C. 240 N", "D. 300 N"],
+        answer: "B. 150 N", keywords: ["150"],
+        hint: "Lengan kuasa lk = panjang tuas - lb = 2,5 - 0,5 = 2,0 m. Rumus tuas: F × lk = W × lb → F × 2 = 600 × 0,5 → 2F = 300 → F = 150 N."
+      },
+      {
+        id: 49, topic: "Fisika • Pesawat Sederhana", type: "both",
+        question: "Jalan raya di daerah pegunungan yang curam selalu dibuat berkelok-kelok mengikuti kontur lereng bukit. Secara fisika, penerapan prinsip bidang miring pada jalan berkelok tersebut bertujuan untuk...",
+        options: [
+          "A. Memperpendek jarak tempuh kendaraan menuju puncak bukit",
+          "B. Memperkecil sudut kemiringan sehingga gaya dorong mesin lebih ringan",
+          "C. Mengurangi gaya gesek antara ban kendaraan dengan permukaan aspal",
+          "D. Memperkecil energi potensial kendaraan saat mencapai puncak"
+        ],
+        answer: "B. Memperkecil sudut kemiringan sehingga gaya dorong mesin lebih ringan", keywords: ["sudut kemiringan", "gaya dorong", "ringan"],
+        hint: "Memperpanjang lintasan (s) pada ketinggian (h) yang sama akan memperkecil kemiringan sehingga keuntungan mekanis meningkat dan gaya yang dibutuhkan lebih kecil."
+      },
+      {
+        id: 50, topic: "Fisika • Pesawat Sederhana", type: "both",
+        question: "Seorang petugas ekspedisi menaikkan peti barang bermassa 90 kg ke atas bak truk setinggi 1,2 meter menggunakan papan bidang miring licin sepanjang 3,6 meter (g = 10 m/s²). Keuntungan mekanis bidang miring dan gaya dorong minimal petugas tersebut berturut-turut adalah...",
+        options: ["A. 2 dan 450 N", "B. 3 dan 300 N", "C. 3 dan 270 N", "D. 4 dan 225 N"],
+        answer: "B. 3 dan 300 N", keywords: ["3 dan 300", "300"],
+        hint: "KM = s / h = 3,6 / 1,2 = 3. Berat beban W = m·g = 90 × 10 = 900 N. Gaya F = W / KM = 900 / 3 = 300 N."
+      },
+      {
+        id: 51, topic: "Fisika • Pesawat Sederhana", type: "both",
+        question: "Sebuah sistem katrol majemuk (takal) terdiri dari 4 tali penahan beban digunakan untuk mengangkat beban seberat 1.600 N. Jika gaya gesek katrol diabaikan, gaya tarik (kuasa) minimal yang harus diberikan agar beban terangkat adalah...",
+        options: ["A. 200 N", "B. 400 N", "C. 800 N", "D. 1.600 N"],
+        answer: "B. 400 N", keywords: ["400"],
+        hint: "Pada katrol majemuk, Keuntungan Mekanis (KM) = jumlah tali penahan beban = 4. Gaya kuasa F = W / KM = 1.600 / 4 = 400 N."
+      },
+      {
+        id: 52, topic: "Fisika • Pesawat Sederhana", type: "both",
+        question: "Saat seseorang mengangkat barbel dengan menekuk lengan bawah ke atas (posisi fleksi), sistem gerak pada lengan atas bekerja seperti pesawat sederhana jenis pengungkit. Kedudukan komponen pengungkit yang tepat pada aktivitas tersebut adalah...",
+        options: [
+          "A. Siku sebagai titik tumpu, otot bisep sebagai kuasa, dan barbel di telapak tangan sebagai beban",
+          "B. Otot bisep sebagai titik tumpu, siku sebagai kuasa, dan barbel sebagai beban",
+          "C. Telapak tangan sebagai titik tumpu, siku sebagai beban, dan otot bisep sebagai kuasa",
+          "D. Siku sebagai beban, otot bisep sebagai titik tumpu, dan barbel sebagai kuasa"
+        ],
+        answer: "A. Siku sebagai titik tumpu, otot bisep sebagai kuasa, dan barbel di telapak tangan sebagai beban", keywords: ["siku sebagai titik tumpu", "otot bisep", "barbel"],
+        hint: "Lengan yang mengangkat beban bekerja seperti tuas jenis ke-3: Sendi siku (tumpu) – Tendon otot bisep di tengah (kuasa) – Barbel di tangan (beban)."
+      },
+      {
+        id: 53, topic: "Fisika • Tekanan Zat Padat", type: "both",
+        question: "Kaki bebek memiliki selaput lebar di antara jari-jarinya, sedangkan kaki ayam tidak berselaput. Adaptasi struktur kaki bebek ini memudahkan bebek berjalan di atas lumpur tanpa terperosok karena...",
+        options: [
+          "A. Berat tubuh bebek menjadi lebih ringan saat berada di lumpur",
+          "B. Luas permukaan pijakan besar sehingga tekanan pada lumpur menjadi kecil",
+          "C. Luas permukaan pijakan besar sehingga tekanan pada lumpur menjadi besar",
+          "D. Gaya dorong kaki bebek ke atas lebih besar daripada gaya gravitasi"
+        ],
+        answer: "B. Luas permukaan pijakan besar sehingga tekanan pada lumpur menjadi kecil", keywords: ["luas permukaan", "besar", "tekanan", "kecil"],
+        hint: "Rumus Tekanan Zat Padat: P = F / A. Semakin besar luas bidang tekan (A), semakin kecil tekanan (P) yang dihasilkan pada lumpur."
+      },
+      {
+        id: 54, topic: "Fisika • Tekanan Udara", type: "both",
+        question: "Sebuah kota berada pada ketinggian 600 meter di atas permukaan laut. Besar tekanan udara di kota tersebut adalah...",
+        options: ["A. 76 cmHg", "B. 70 cmHg", "C. 76 mHg", "D. 70 mHg"],
+        answer: "B. 70 cmHg", keywords: ["70 cmhg", "70"],
+        hint: "Setiap kenaikan 100 m dari permukaan laut (76 cmHg), tekanan udara turun 1 cmHg. P = 76 - (600 / 100) = 76 - 6 = 70 cmHg."
+      },
+      {
+        id: 55, topic: "Fisika • Tekanan Zat Padat", type: "both",
+        question: "Sebuah peti kayu berbentuk balok dengan berat 480 N memiliki ukuran panjang 1,2 m, lebar 0,8 m, dan tinggi 0,5 m. Jika peti tersebut diletakkan di atas lantai pada sisi yang memiliki luas terkecil, besar tekanan yang diterima lantai adalah...",
+        options: ["A. 500 Pa", "B. 800 Pa", "C. 1.000 Pa", "D. 1.200 Pa"],
+        answer: "D. 1.200 Pa", keywords: ["1200", "1.200"],
+        hint: "Luas sisi terkecil A_min = lebar × tinggi = 0,8 m × 0,5 m = 0,4 m². Tekanan P = F / A = 480 N / 0,4 m² = 1.200 Pa."
+      },
+      {
+        id: 56, topic: "Fisika • Tekanan Zat Padat", type: "both",
+        question: "Seorang tukang kayu mengasah mata pahat dan pisau hingga sangat tajam sebelum digunakan memotong kayu keras. Tujuan penajaman ujung alat potong tersebut adalah...",
+        options: [
+          "A. Memperkecil luas bidang tekan agar menghasilkan tekanan yang sangat besar dengan gaya kecil",
+          "B. Memperbesar luas bidang tekan agar gaya potong tersebar merata pada permukaan kayu",
+          "C. Mengurangi gaya gesek antara logam pahat dengan serat kayu",
+          "D. Menambah massa jenis logam pahat sehingga lebih kuat menahan benturan"
+        ],
+        answer: "A. Memperkecil luas bidang tekan agar menghasilkan tekanan yang sangat besar dengan gaya kecil", keywords: ["memperkecil luas", "tekanan", "besar"],
+        hint: "P = F / A. Dengan ujung yang tajam, luas sentuh (A) sangat kecil sehingga menghasilkan tekanan (P) yang sangat besar untuk membelah kayu."
+      },
+      {
+        id: 57, topic: "Fisika • Tekanan Hidrostatis", type: "both",
+        question: "Dinding bendungan penampung air raksasa selalu dibangun dengan ketebalan yang jauh lebih besar di bagian dasar dibandingkan bagian atasnya. Alasan utama konstruksi teknik sipil tersebut adalah...",
+        options: [
+          "A. Menghemat penggunaan beton pada bagian puncak bendungan",
+          "B. Tekanan hidrostatis air semakin besar seiring bertambahnya kedalaman",
+          "C. Massa jenis air di dasar bendungan jauh lebih besar daripada di permukaan",
+          "D. Menahan tekanan udara atmosfer dari permukaan air"
+        ],
+        answer: "B. Tekanan hidrostatis air semakin besar seiring bertambahnya kedalaman", keywords: ["tekanan hidrostatis", "kedalaman", "semakin besar"],
+        hint: "Rumus Tekanan Hidrostatis: Ph = ρ × g × h. Semakin dalam (h makin besar), tekanan air ke dinding bendungan semakin kuat."
+      },
+      {
+        id: 58, topic: "Fisika • Tekanan Hidrostatis", type: "both",
+        question: "Seekor ikan berenang di dalam danau air tawar (ρ = 1.000 kg/m³) pada kedalaman 3,5 meter dari permukaan air. Jika percepatan gravitasi bumi g = 10 m/s², tekanan hidrostatis yang dialami ikan tersebut adalah...",
+        options: ["A. 350 Pa", "B. 3.500 Pa", "C. 35.000 Pa", "D. 350.000 Pa"],
+        answer: "C. 35.000 Pa", keywords: ["35000", "35.000"],
+        hint: "Ph = ρ × g × h = 1.000 kg/m³ × 10 m/s² × 3,5 m = 35.000 Pa."
+      },
+      {
+        id: 59, topic: "Fisika • Tekanan Hidrostatis", type: "both",
+        question: "Perhatikan data percobaan pengukuran tekanan hidrostatis pada kedalaman 2 meter di tiga jenis cairan berbeda (g = 10 m/s²) berikut! Urutan cairan yang menghasilkan tekanan hidrostatis dari paling besar ke paling kecil adalah...",
+        diagram: diagrams.q59,
+        options: [
+          "A. Cairan Y - Cairan X - Cairan Z",
+          "B. Cairan Z - Cairan X - Cairan Y",
+          "C. Cairan X - Cairan Y - Cairan Z",
+          "D. Cairan Z - Cairan Y - Cairan X"
+        ],
+        answer: "B. Cairan Z - Cairan X - Cairan Y", keywords: ["z - x - y", "z, x, y", "cairan z"],
+        hint: "Pada kedalaman (h) dan gravitasi (g) yang sama, Ph sebanding dengan massa jenis (ρ): Z (1.030) > X (1.000) > Y (800)."
+      },
+      {
+        id: 60, topic: "Fisika • Hukum Pascal", type: "both",
+        question: "Sebuah dongkrak hidrolik memiliki luas penampang pengisap kecil A₁ = 20 cm² dan pengisap besar A₂ = 500 cm². Jika pada pengisap kecil diberikan gaya tekan sebesar 60 N, gaya angkat maksimal yang dihasilkan pada pengisap besar adalah...",
+        options: ["A. 1.200 N", "B. 1.500 N", "C. 2.400 N", "D. 3.000 N"],
+        answer: "B. 1.500 N", keywords: ["1500", "1.500"],
+        hint: "Hukum Pascal: F₁ / A₁ = F₂ / A₂ → 60 / 20 = F₂ / 500 → 3 = F₂ / 500 → F₂ = 3 × 500 = 1.500 N."
+      },
+      {
+        id: 61, topic: "Fisika • Hukum Archimedes", type: "both",
+        question: "Sebuah batu memiliki berat 45 N saat ditimbang di udara. Ketika batu tersebut dicelupkan seluruhnya ke dalam bejana berisi air, beratnya terbaca menjadi 33 N. Besar gaya ke atas (gaya Archimedes) yang dialami batu tersebut adalah...",
+        options: ["A. 12 N", "B. 33 N", "C. 45 N", "D. 78 N"],
+        answer: "A. 12 N", keywords: ["12"],
+        hint: "Gaya Apung (Fa) = Berat di udara (Wu) - Berat di air (Wa) = 45 N - 33 N = 12 N."
+      },
+      {
+        id: 62, topic: "Fisika • Hukum Archimedes", type: "both",
+        question: "Sebuah balok kayu dengan volume 0,04 m³ tercelup setengah bagiannya (50%) di dalam air yang memiliki massa jenis 1.000 kg/m³. Jika g = 10 m/s², besar gaya apung yang bekerja pada balok kayu tersebut adalah...",
+        options: ["A. 40 N", "B. 200 N", "C. 400 N", "D. 2.000 N"],
+        answer: "B. 200 N", keywords: ["200"],
+        hint: "Volume benda tercelup V_celup = 50% × 0,04 m³ = 0,02 m³. Fa = ρ_air × g × V_celup = 1.000 × 10 × 0,02 = 200 N."
+      },
+      {
+        id: 63, topic: "Fisika • Hukum Archimedes", type: "both",
+        question: "Sebuah telur ayam tenggelam ketika dimasukkan ke dalam gelas berisi air tawar murni. Namun, ketika ke dalam air tersebut ditambahkan beberapa sendok garam dapur lalu diaduk hingga larut, telur perlahan naik hingga melayang dan mengapung. Fenomena ini terjadi karena...",
+        options: [
+          "A. Garam menyerap air dari dalam telur sehingga massa telur berkurang",
+          "B. Massa jenis larutan garam meningkat sehingga gaya apung air menjadi lebih besar",
+          "C. Volume telur membesar akibat reaksi kimia dengan larutan garam",
+          "D. Tekanan udara di permukaan gelas berkurang setelah diberi garam"
+        ],
+        answer: "B. Massa jenis larutan garam meningkat sehingga gaya apung air menjadi lebih besar", keywords: ["massa jenis", "meningkat", "gaya apung"],
+        hint: "Melarutkan garam menaikkan massa jenis fluida (ρ_air). Karena Fa = ρ · g · V, gaya angkat ke atas meningkat melebihi berat telur."
+      },
+      {
+        id: 64, topic: "Fisika • Tekanan Udara", type: "both",
+        question: "Sebuah kota wisata berada di dataran tinggi dengan ketinggian 1.400 meter di atas permukaan laut (mdpl). Jika tekanan udara di permukaan laut adalah 76 cmHg dan setiap kenaikan 100 meter tekanan udara turun 1 cmHg, tekanan udara rata-rata di kota wisata tersebut adalah...",
+        options: ["A. 60 cmHg", "B. 62 cmHg", "C. 64 cmHg", "D. 90 cmHg"],
+        answer: "B. 62 cmHg", keywords: ["62"],
+        hint: "Penurunan tekanan = 1.400 / 100 = 14 cmHg. Tekanan di kota wisata = 76 cmHg - 14 cmHg = 62 cmHg."
+      },
+      {
+        id: 65, topic: "Fisika • Hukum Boyle", type: "both",
+        question: "Sebuah ruang tertutup berisi gas bertekanan 4 atm dengan volume 6 liter. Jika suhu gas dijaga tetap (isotermal) dan volume ruangan diperkecil menjadi 2 liter, tekanan gas di dalam ruangan tersebut menjadi...",
+        options: ["A. 1,33 atm", "B. 8 atm", "C. 12 atm", "D. 24 atm"],
+        answer: "C. 12 atm", keywords: ["12"],
+        hint: "Hukum Boyle: P₁ × V₁ = P₂ × V₂ → 4 atm × 6 L = P₂ × 2 L → 24 = 2 P₂ → P₂ = 12 atm."
+      },
+      {
+        id: 66, topic: "Fisika • Tekanan Gas", type: "both",
+        question: "Ketika kita menyedot air minuman menggunakan sedotan plastik, air dapat naik ke dalam mulut karena...",
+        options: [
+          "A. Gaya kapilaritas sedotan menarik molekul air ke atas",
+          "B. Tekanan udara di dalam sedotan berkurang sehingga tekanan atmosfer luar mendorong air naik",
+          "C. Tekanan udara di dalam mulut lebih besar daripada tekanan udara di permukaan gelas",
+          "D. Gaya gravitasi air di dalam sedotan menghilang saat disedot"
+        ],
+        answer: "B. Tekanan udara di dalam sedotan berkurang sehingga tekanan atmosfer luar mendorong air naik", keywords: ["tekanan udara di dalam sedotan berkurang", "tekanan atmosfer", "mendorong"],
+        hint: "Menyedot mengurangi udara di dalam sedotan (tekanan rendah), sehingga tekanan udara luar (1 atm) yang menekan permukaan air di gelas mendorong cairan naik."
+      },
+      {
+        id: 67, topic: "Fisika • Hukum Archimedes", type: "both",
+        question: "Kapal selam modern dapat mengatur posisinya untuk menyelam ke dasar laut maupun mengapung kembali ke permukaan. Mekanisme kerja tangki pemberat (ballast tank) pada kapal selam agar dapat menyelam adalah...",
+        options: [
+          "A. Memompa air laut keluar dari tangki dan mengisinya dengan udara bertekanan",
+          "B. Memasukkan air laut ke dalam tangki sehingga berat total kapal bertambah dan massa jenis rata-ratanya lebih besar dari air laut",
+          "C. Mengurangi volume lambung kapal sehingga gaya apung menjadi nol",
+          "D. Memanaskan udara di dalam tangki agar massa jenis kapal selam mengecil"
+        ],
+        answer: "B. Memasukkan air laut ke dalam tangki sehingga berat total kapal bertambah dan massa jenis rata-ratanya lebih besar dari air laut", keywords: ["memasukkan air laut", "berat total", "massa jenis"],
+        hint: "Agar tenggelam/menyelam, katup tangki ballast dibuka agar air laut masuk menggantikan udara sehingga massa jenis total kapal > massa jenis air laut."
+      },
+      {
+        id: 68, topic: "Biologi • Transportasi Tumbuhan", type: "both",
+        question: "Air dan mineral dari dalam tanah dapat naik menuju daun di puncak pohon setinggi puluhan meter tanpa bantuan pompa mekanik. Faktor utama dalam sistem transportasi tumbuhan yang berperan dalam proses naiknya air tersebut adalah...",
+        options: [
+          "A. Tekanan akar, daya kapilaritas pembuluh xilem, dan daya isap daun akibat transpirasi",
+          "B. Tekanan osmosis pada pembuluh floem dan gaya gravitasi bumi",
+          "C. Daya tekan batang kayu dan proses fotosintesis di akar",
+          "D. Perbedaan suhu antara tanah dan udara di sekitar tajuk pohon"
+        ],
+        answer: "A. Tekanan akar, daya kapilaritas pembuluh xilem, dan daya isap daun akibat transpirasi", keywords: ["tekanan akar", "kapilaritas", "xilem", "daya isap daun"],
+        hint: "Tiga gaya penggerak naiknya air pada xilem tumbuhan: tekanan akar, kapilaritas batang, dan daya isap daun (tarikan transpirasi)."
+      },
+      {
+        id: 69, topic: "Fisika • Tekanan Hidrostatis", type: "both",
+        question: "Perawat memasang botol cairan infus pada tiang penyangga yang posisinya lebih tinggi daripada lengan pasien yang berbaring di tempat tidur. Tujuan penempatan botol infus lebih tinggi tersebut adalah...",
+        options: [
+          "A. Agar tekanan hidrostatis cairan infus lebih besar daripada tekanan darah vena pasien sehingga cairan mengalir masuk",
+          "B. Agar suhu cairan infus menyesuaikan suhu ruangan sebelum masuk ke pembuluh darah",
+          "C. Mengurangi massa jenis cairan infus agar lebih cepat diserap oleh sel darah",
+          "D. Mencegah masuknya gelembung udara dari selang infus ke pembuluh arteri"
+        ],
+        answer: "A. Agar tekanan hidrostatis cairan infus lebih besar daripada tekanan darah vena pasien sehingga cairan mengalir masuk", keywords: ["tekanan hidrostatis", "lebih besar", "tekanan darah vena"],
+        hint: "Fluida mengalir dari tekanan tinggi ke tekanan rendah. Ketinggian (h) botol menghasilkan tekanan hidrostatis (ρ·g·h) yang melampaui tekanan darah vena."
+      },
+      {
+        id: 70, topic: "Fisika & Biologi • Tekanan Gas", type: "both",
+        question: "Seseorang yang mendaki puncak gunung yang sangat tinggi sering mengalami sesak napas dan kepala pusing. Berdasarkan konsep tekanan gas, penyebab utama gejala tersebut adalah...",
+        options: [
+          "A. Tekanan parsial oksigen di atmosfer dataran tinggi sangat rendah sehingga difusi oksigen ke dalam darah berkurang",
+          "B. Suhu udara yang dingin membekukan pembuluh darah kapiler di alveolus paru-paru",
+          "C. Tekanan udara di puncak gunung terlalu tinggi sehingga menekan rongga dada pendaki",
+          "D. Kadar gas nitrogen di puncak gunung meningkat hingga 90% dari volume udara"
+        ],
+        answer: "A. Tekanan parsial oksigen di atmosfer dataran tinggi sangat rendah sehingga difusi oksigen ke dalam darah berkurang", keywords: ["tekanan parsial oksigen", "rendah", "difusi oksigen"],
+        hint: "Semakin tinggi suatu tempat, kerapatan udara dan tekanan parsial O2 menurun drastis sehingga laju difusi oksigen di alveolus melambat (hipoksia)."
+      },
+
+      // --- B. SOAL ESSAI / URAIAN (71 - 80) ---
+      {
+        id: 71, topic: "Esai No. 1 • Pencernaan", type: "esai",
+        question: "Jelaskan perbedaan mendasar antara pencernaan mekanik dan pencernaan kimiawi pada sistem pencernaan manusia, serta berikan masing-masing dua contoh organ tempat terjadinya proses tersebut!",
+        options: [],
+        answer: "Pencernaan mekanik adalah pemecahan makanan menjadi ukuran lebih kecil secara fisik tanpa mengubah struktur kimianya (contoh organ: mulut oleh gigi/lidah dan lambung oleh gerakan meremas dinding lambung). Pencernaan kimiawi adalah penguraian molekul makanan kompleks menjadi molekul sederhana dengan bantuan enzim pencernaan (contoh organ: mulut oleh enzim ptialin, lambung oleh pepsin/renin, dan usus halus oleh amilase/tripsin/lipase).",
+        keywords: ["mekanik", "fisik", "kimiawi", "enzim", "mulut", "lambung", "usus"],
+        hint: "Poin penting: Mekanik = perubahan ukuran secara fisik tanpa enzim (mulut, lambung). Kimiawi = pengubahan zat menggunakan enzim (mulut, lambung, usus halus)."
+      },
+      {
+        id: 72, topic: "Esai No. 2 • Peredaran Darah", type: "esai",
+        question: "Perhatikan skema sistem peredaran darah manusia berikut! Berdasarkan jalur aliran darah pada gambar tersebut, analisislah mengapa sistem peredaran darah manusia disebut sebagai peredaran darah ganda dan peredaran darah tertutup!",
+        diagram: diagrams.peredaran,
+        options: [],
+        answer: "Disebut peredaran darah ganda karena dalam satu kali peredaran lengkap, darah melewati jantung sebanyak dua kali (peredaran darah kecil: jantung → paru-paru → jantung, dan peredaran darah besar: jantung → seluruh tubuh → jantung). Disebut peredaran darah tertutup karena darah selalu mengalir di dalam pembuluh darah (arteri, vena, dan kapiler) serta tidak pernah keluar langsung ke rongga tubuh.",
+        keywords: ["ganda", "dua kali", "tertutup", "pembuluh darah", "paru-paru", "seluruh tubuh"],
+        hint: "Ganda = melewati jantung 2 kali dalam 1 siklus (kecil & besar). Tertutup = darah selalu berada di dalam pembuluh darah."
+      },
+      {
+        id: 73, topic: "Esai No. 3 • Nutrisi", type: "esai",
+        question: "Rancanglah satu contoh menu makan sehari (sarapan, makan siang, dan makan malam) untuk remaja SMP yang aktif dengan prinsip gizi seimbang, kemudian jelaskan fungsi utama dari tiap komponen nutrisi dalam menu tersebut!",
+        options: [],
+        answer: "Sarapan: Roti gandum, telur rebus, susu, dan pisang. Makan siang: Nasi merah, ayam panggang, sayur bayam, tempe, dan jeruk. Makan malam: Kentang rebus, ikan pepes, tumis brokoli, tahu, dan apel. Fungsi: Karbohidrat (nasi/roti/kentang) sebagai sumber energi utama; Protein (telur/ayam/ikan/tempe/tahu) untuk pertumbuhan dan perbaikan sel; Lemak sehat untuk cadangan energi & pelarut vitamin ADEK; Vitamin, mineral, dan serat (sayur/buah) untuk menjaga imunitas dan melancarkan pencernaan.",
+        keywords: ["sarapan", "siang", "malam", "karbohidrat", "protein", "energi", "vitamin", "serat"],
+        hint: "Tuliskan contoh menu pagi, siang, malam yang lengkap (karbohidrat, lauk protein, sayur, buah) beserta fungsi karbohidrat (energi), protein (pembangun), dan vitamin/serat (pengatur)."
+      },
+      {
+        id: 74, topic: "Esai No. 4 • Zat Aditif", type: "esai",
+        question: "Jelaskan perbedaan sumber dan karakteristik antara zat aditif alami dan zat aditif buatan (sintetis), lalu kemukakan tiga langkah kritis yang harus dilakukan konsumen saat membeli makanan kemasan agar terhindar dari bahaya zat aditif!",
+        options: [],
+        answer: "Zat aditif alami berasal dari bahan-bahan alam (tumbuhan/hewan) seperti kunyit dan daun pandan, mudah terurai tubuh, aman dikonsumsi namun daya tahannya singkat dan warnanya kurang mencolok. Zat aditif buatan (sintetis) dibuat melalui reaksi kimia industri seperti tartrazin dan natrium benzoat, lebih stabil dan kuat efeknya namun berisiko menimbulkan gangguan kesehatan jika dikonsumsi berlebihan. Tiga langkah kritis: (1) Memeriksa komposisi bahan pada label kemasan, (2) Memastikan adanya nomor izin edar BPOM/P-IRT dan tanggal kedaluwarsa, (3) Menghindari produk dengan warna terlalu mencolok atau aroma menyengat yang tidak wajar.",
+        keywords: ["alami", "alam", "buatan", "sintetis", "kimia", "label", "bpom", "kedaluwarsa", "komposisi"],
+        hint: "Bandingkan asal bahan (alam vs kimia industri) & ketahanannya. Langkah konsumen: Cek KLIK (Kemasan, Label/komposisi, Izin edar BPOM, Kedaluwarsa)."
+      },
+      {
+        id: 75, topic: "Esai No. 5 • Tekanan Udara & Boyle", type: "esai",
+        question: "Seorang pendaki membawa sebuah balon yang berisi 1,4 liter dari pantai yang memiliki tekanan udara 76 cmHg ke puncak gunung dengan ketinggian 2.000 m di atas permukaan laut. Berapakah volume balon setelah sampai di puncak gunung?",
+        options: [],
+        answer: "Diketahui: V₁ = 1,4 liter, P₁ = 76 cmHg, h = 2.000 m. Langkah 1: Hitung tekanan udara di puncak gunung (P₂) = 76 cmHg - (2.000 / 100) cmHg = 76 - 20 = 56 cmHg. Langkah 2: Gunakan Hukum Boyle (P₁ × V₁ = P₂ × V₂) → 76 × 1,4 = 56 × V₂ → 106,4 = 56 × V₂ → V₂ = 106,4 / 56 = 1,9 liter. Jadi volume balon menjadi 1,9 liter.",
+        keywords: ["1,9", "1.9", "56", "1,9 liter"],
+        hint: "Cari P₂ dulu: P₂ = 76 - (2000/100) = 56 cmHg. Lalu pakai Hukum Boyle: P₁·V₁ = P₂·V₂ → 76 × 1,4 = 56 × V₂ → V₂ = 1,9 liter."
+      },
+      {
+        id: 76, topic: "Esai No. 6 • Nutrisi", type: "esai",
+        question: "Buatkan satu contoh menu makanan gizi seimbang untuk 1 kali makan lengkap!",
+        options: [],
+        answer: "Contoh menu 1 kali makan gizi seimbang (prinsip Isi Piringku): Nasi putih/merah (makanan pokok/karbohidrat), ikan kembung goreng/panggang dan tempe bacem (lauk pauk/protein hewani & nabati), sayur sop wortel-buncis (sayuran/serat & vitamin), buah pisang atau pepaya (buah/vitamin & mineral), serta 1 gelas air putih.",
+        keywords: ["nasi", "ikan", "ayam", "telur", "tempe", "tahu", "sayur", "buah"],
+        hint: "Pastikan mencakup 4 komponen utama Isi Piringku: Makanan Pokok (nasi), Lauk-pauk (ikan/ayam/tempe), Sayur-mayur, dan Buah-buahan."
+      },
+      {
+        id: 77, topic: "Esai No. 7 • Katrol Majemuk", type: "esai",
+        question: "Perhatikan gambar sistem katrol berikut (W = 900 N, h = 2 m, terdapat 3 tali penahan beban pada pulei bebas)! Tentukanlah:\na. Keuntungan mekanis (KM) sistem katrol!\nb. Gaya minimal (F) yang harus ditarik pekerja!\nc. Panjang tali yang harus ditarik oleh pekerja agar beban naik setinggi 2 meter!",
+        diagram: diagrams.katrol,
+        options: [],
+        answer: "a. Keuntungan Mekanis (KM) = jumlah tali yang menopang beban = 3.\nb. Gaya minimal (F) = W / KM = 900 N / 3 = 300 N.\nc. Panjang tali yang ditarik (s) = KM × h = 3 × 2 meter = 6 meter.",
+        keywords: ["3", "300", "6"],
+        hint: "Ada 3 tali yang mengangkat pulei bebas sehingga KM = 3. Maka F = W / 3 = 900 / 3 = 300 N, dan panjang tali s = KM × h = 3 × 2 = 6 m."
+      },
+      {
+        id: 78, topic: "Esai No. 8 • Peredaran Darah", type: "esai",
+        question: "Tuliskan 3 (tiga) jenis penyakit atau kelainan pada sistem peredaran darah manusia!",
+        options: [],
+        answer: "Tiga penyakit pada sistem peredaran darah manusia: (1) Hipertensi (tekanan darah tinggi), (2) Anemia (kekurangan sel darah merah/hemoglobin), dan (3) Jantung Koroner / Aterosklerosis (penyumbatan pembuluh arteri koronaria oleh plak lemak). Contoh lain: Leukemia, Hemofilia, Varises, atau Stroke.",
+        keywords: ["hipertensi", "anemia", "jantung koroner", "leukemia", "hemofilia", "varises", "stroke", "aterosklerosis"],
+        hint: "Sebutkan minimal 3 gangguan sistem sirkulasi seperti Anemia, Hipertensi, Hipotensi, Leukemia, Hemofilia, atau Jantung Koroner."
+      },
+      {
+        id: 79, topic: "Esai No. 9 • Tuas / Pengungkit", type: "esai",
+        question: "Perhatikan gambar tuas berikut (W = 600 N, lb = 40 cm, lk = 120 cm)! Tentukanlah:\na. Besar gaya kuasa minimal (F) yang diperlukan agar tuas dalam kondisi seimbang!\nb. Keuntungan Mekanis (KM) dari tuas tersebut!",
+        diagram: diagrams.tuas,
+        options: [],
+        answer: "a. Rumus keseimbangan tuas: F × lk = W × lb → F × 120 cm = 600 N × 40 cm → 120 F = 24.000 → F = 24.000 / 120 = 200 N.\nb. Keuntungan Mekanis (KM) = lk / lb = 120 cm / 40 cm = 3 (atau KM = W / F = 600 / 200 = 3).",
+        keywords: ["200", "3"],
+        hint: "Gunakan F × lk = W × lb → F × 120 = 600 × 40 → F = 200 N. Keuntungan Mekanis KM = lk / lb = 120 / 40 = 3."
+      },
+      {
+        id: 80, topic: "Esai No. 10 • Pembekuan Darah", type: "esai",
+        question: "Lengkapi bagan proses pembekuan darah berikut ini pada bagian huruf (a), (b), dan (c) secara berurutan!",
+        diagram: diagrams.pembekuan,
+        options: [],
+        answer: "a. Trombokinase (atau Tromboplastin)\nb. Trombin\nc. Fibrinogen",
+        keywords: ["trombokinase", "trombin", "fibrinogen"],
+        hint: "Urutan proses pembekuan darah: Trombosit pecah mengeluarkan enzim (a) Trombokinase → mengubah Protrombin menjadi (b) Trombin (dibantu Vit K & Ca++) → mengubah (c) Fibrinogen menjadi benang fibrin."
+      }
+    ];
+
+    // App State
+    let currentIdx = 0;
+    let answersState = {};
+    let currentMode = 'pg';
+    let gridFilter = 'all';
+    let timerInterval;
+    let secondsElapsed = 0;
+
+    function initApp() {
+      lucide.createIcons();
+      startTimer();
+      renderQuestionGrid();
+      renderCurrentQuestion();
+      updateStatistics();
+    }
+
+    function startTimer() {
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        secondsElapsed++;
+        const hrs = String(Math.floor(secondsElapsed / 3600)).padStart(2, '0');
+        const mins = String(Math.floor((secondsElapsed % 3600) / 60)).padStart(2, '0');
+        const secs = String(secondsElapsed % 60).padStart(2, '0');
+        document.getElementById('timer-text').textContent = `${hrs}:${mins}:${secs}`;
+      }, 1000);
+    }
+
+    function setMode(mode) {
+      currentMode = mode;
+      const tabPg = document.getElementById('tab-pg');
+      const tabInput = document.getElementById('tab-input');
+      if (mode === 'pg') {
+        tabPg.className = "px-3 py-1 rounded-md text-xs font-medium transition-colors bg-[#272A34] text-white";
+        tabInput.className = "px-3 py-1 rounded-md text-xs font-medium transition-colors text-zinc-400 hover:text-zinc-200";
+      } else {
+        tabInput.className = "px-3 py-1 rounded-md text-xs font-medium transition-colors bg-[#272A34] text-white";
+        tabPg.className = "px-3 py-1 rounded-md text-xs font-medium transition-colors text-zinc-400 hover:text-zinc-200";
+      }
+      renderCurrentQuestion();
+    }
+
+    function filterGrid(type) {
+      gridFilter = type;
+      ['all', 'pg', 'esai'].forEach(t => {
+        const el = document.getElementById(`filter-${t}`);
+        if (t === type) {
+          el.className = "px-2.5 py-1 rounded-md bg-[#272A34] text-zinc-100";
+        } else {
+          el.className = "px-2.5 py-1 rounded-md text-zinc-400 hover:text-zinc-200";
+        }
+      });
+      renderQuestionGrid();
+    }
+
+    function renderQuestionGrid() {
+      const grid = document.getElementById('question-grid');
+      grid.innerHTML = "";
+
+      questions.forEach((q, index) => {
+        if (gridFilter === 'pg' && q.type === 'esai') return;
+        if (gridFilter === 'esai' && q.type !== 'esai') return;
+
+        const button = document.createElement('button');
+        button.textContent = String(q.id).padStart(2, '0');
+        
+        let btnClass = "h-8 rounded-lg font-mono text-[11px] font-medium border transition-colors flex items-center justify-center ";
+        const state = answersState[q.id];
+        
+        if (state && state.isCorrect !== undefined) {
+          if (state.isCorrect) {
+            btnClass += "bg-emerald-500/15 text-emerald-400 border-emerald-500/40";
+          } else {
+            btnClass += "bg-rose-500/15 text-rose-400 border-rose-500/40";
+          }
+        } else if (state && state.hintUsed) {
+          btnClass += "bg-amber-500/15 text-amber-400 border-amber-500/40";
+        } else {
+          btnClass += "bg-[#0C0D10] text-zinc-400 border-[#272A34] hover:border-zinc-500 hover:text-zinc-200";
+        }
+
+        if (index === currentIdx) {
+          btnClass += " !border-zinc-100 !text-white !bg-[#272A34] font-semibold";
+        }
+
+        button.className = btnClass;
+        button.onclick = () => {
+          currentIdx = index;
+          renderCurrentQuestion();
+        };
+        grid.appendChild(button);
+      });
+    }
+
+    function renderCurrentQuestion() {
+      const q = questions[currentIdx];
+      const container = document.getElementById('current-question-container');
+      
+      container.classList.remove('fade-in');
+      void container.offsetWidth;
+      container.classList.add('fade-in');
+
+      document.getElementById('question-counter').textContent = `${String(currentIdx + 1).padStart(2, '0')} / ${questions.length}`;
+      document.getElementById('question-topic-badge').textContent = q.topic;
+      document.getElementById('btn-prev').disabled = currentIdx === 0;
+      document.getElementById('btn-next').disabled = currentIdx === questions.length - 1;
+
+      let displayMode = currentMode;
+      const toggleContainer = document.getElementById('mode-toggle-container');
+      
+      if (q.type === 'esai') {
+        displayMode = 'input';
+        toggleContainer.classList.add('hidden');
+      } else {
+        toggleContainer.classList.remove('hidden');
+      }
+
+      const state = answersState[q.id] || {};
+      const isLocked = state.isCorrect !== undefined;
+
+      let html = `
+        <div>
+          <div class="text-[15px] sm:text-[17px] font-medium text-zinc-100 leading-relaxed mb-6">
+            ${q.question.replace(/\n/g, '<br>')}
+          </div>
+          ${q.diagram ? q.diagram : ''}
+      `;
+
+      // MODE 1: PILIHAN GANDA
+      if (displayMode === 'pg') {
+        html += `<div class="space-y-2.5 mt-4">`;
+        q.options.forEach((opt, optIdx) => {
+          const optSelected = state.selected === opt;
+          const letter = opt.charAt(0);
+          const textBody = opt.slice(3);
+
+          let optStyle = "option-btn w-full p-3.5 sm:p-4 rounded-xl border text-left flex items-start gap-3.5 focus:outline-none ";
+          let badgeStyle = "w-6 h-6 rounded-md font-mono text-xs font-semibold flex items-center justify-center shrink-0 mt-0.5 border ";
+
+          if (isLocked) {
+            if (opt === q.answer) {
+              optStyle += "bg-emerald-500/10 border-emerald-500/50 text-emerald-100";
+              badgeStyle += "bg-emerald-500/20 border-emerald-500 text-emerald-300";
+            } else if (optSelected && opt !== q.answer) {
+              optStyle += "bg-rose-500/10 border-rose-500/50 text-rose-200";
+              badgeStyle += "bg-rose-500/20 border-rose-500 text-rose-300";
+            } else {
+              optStyle += "bg-[#0C0D10]/50 border-[#272A34]/60 text-zinc-500 opacity-50";
+              badgeStyle += "bg-[#14161B] border-[#272A34] text-zinc-600";
+            }
+          } else {
+            if (optSelected) {
+              optStyle += "bg-[#1C1F26] border-zinc-300 text-white";
+              badgeStyle += "bg-zinc-100 border-zinc-100 text-zinc-950";
+            } else {
+              optStyle += "bg-[#0C0D10] border-[#272A34] hover:border-zinc-600 hover:bg-[#1C1F26]/60 text-zinc-300";
+              badgeStyle += "bg-[#14161B] border-[#272A34] text-zinc-400";
+            }
+          }
+
+          html += `
+            <button onclick="selectOptionByIndex(${optIdx})" ${isLocked ? 'disabled' : ''} class="${optStyle}">
+              <span class="${badgeStyle}">${letter}</span>
+              <span class="text-xs sm:text-sm leading-relaxed">${textBody}</span>
+            </button>
+          `;
+        });
+        html += `</div>`;
+      } 
+      // MODE 2: HAFALAN / ESAI
+      else {
+        let textareaStyle = "w-full p-4 rounded-xl bg-[#0C0D10] border text-xs sm:text-sm text-zinc-100 placeholder-zinc-600 h-32 resize-none leading-relaxed focus:outline-none transition-colors ";
+        if (isLocked) {
+          if (state.isCorrect) {
+            textareaStyle += "border-emerald-500/50 bg-emerald-500/5 text-emerald-200";
+          } else {
+            textareaStyle += "border-rose-500/50 bg-rose-500/5 text-rose-200";
+          }
+        } else {
+          textareaStyle += "border-[#272A34] focus:border-zinc-400";
+        }
+        
+        html += `
+          <div class="mt-4">
+            <textarea id="text-input" ${isLocked ? 'disabled' : ''} class="${textareaStyle}" placeholder="Tulis jawabanmu di sini..."></textarea>
+          </div>
+        `;
+      }
+
+      html += `</div>`;
+
+      // RESULT FEEDBACK
+      if (isLocked) {
+        html += `
+          <div class="mt-6 p-4 rounded-xl border fade-in ${state.isCorrect ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-200' : 'bg-rose-500/10 border-rose-500/30 text-rose-200'}">
+            <div class="flex items-center gap-2 font-semibold text-xs sm:text-sm mb-1.5 ${state.isCorrect ? 'text-emerald-400' : 'text-rose-400'}">
+              <i data-lucide="${state.isCorrect ? 'check-circle-2' : 'x-circle'}" class="w-4 h-4"></i>
+              <span>${state.isCorrect ? 'Jawaban Tepat' : 'Jawaban Belum Tepat'}</span>
+            </div>
+            <div class="text-xs text-zinc-300 leading-relaxed pl-6">
+              <span class="text-zinc-500 block mb-0.5">Kunci Jawaban:</span>
+              <span class="font-medium text-zinc-100">${q.answer.replace(/\n/g, '<br>')}</span>
+            </div>
+          </div>
+        `;
+      }
+
+      // HINT & ANSWER DRAWER
+      if (state.hintUsed && !isLocked) {
+        html += `
+          <div class="mt-6 p-4 rounded-xl bg-[#0C0D10] border border-amber-500/30 fade-in space-y-3">
+            <div>
+              <span class="text-[11px] font-mono uppercase tracking-wider text-amber-400 block mb-1">Kunci Jawaban</span>
+              <p class="text-xs sm:text-sm font-semibold text-zinc-100 leading-relaxed">
+                ${q.answer.replace(/\n/g, '<br>')}
+              </p>
+            </div>
+            <div class="pt-2.5 border-t border-[#272A34] text-xs text-zinc-400 leading-relaxed">
+              <span class="text-zinc-300 font-medium">Penjelasan:</span> ${q.hint}
+            </div>
+          </div>
+        `;
+      }
+
+      container.innerHTML = html;
+
+      if (displayMode === 'input' && !isLocked) {
+        const txt = document.getElementById('text-input');
+        txt.value = state.inputText || "";
+        txt.addEventListener('input', (e) => {
+          if (!answersState[q.id]) answersState[q.id] = {};
+          answersState[q.id].inputText = e.target.value;
+        });
+      }
+
+      lucide.createIcons();
+      updateActionButtons(isLocked, state.hintUsed);
+      renderQuestionGrid();
+    }
+
+    function updateActionButtons(isLocked, hintUsed) {
+      const btnSubmit = document.getElementById('btn-submit');
+      const btnHint = document.getElementById('btn-hint');
+      const btnReverse = document.getElementById('btn-reverse');
+
+      if (isLocked) {
+        btnSubmit.classList.add('hidden');
+        btnHint.classList.add('hidden');
+        btnReverse.classList.remove('hidden');
+      } else {
+        btnSubmit.classList.remove('hidden');
+        btnHint.classList.remove('hidden');
+        btnReverse.classList.add('hidden');
+
+        if (hintUsed) {
+          btnHint.className = "flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-medium bg-amber-500/15 text-amber-300 border border-amber-500/40";
+        } else {
+          btnHint.className = "flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-medium bg-transparent hover:bg-amber-500/10 text-amber-400/90 border border-amber-500/30 transition-colors";
+        }
+      }
+    }
+
+    function selectOptionByIndex(optIdx) {
+      const q = questions[currentIdx];
+      const chosenOpt = q.options[optIdx];
+      if (!answersState[q.id]) answersState[q.id] = {};
+      answersState[q.id].selected = chosenOpt;
+      renderCurrentQuestion();
+    }
+
+    function reverseAnswer() {
+      const q = questions[currentIdx];
+      if (answersState[q.id]) {
+        answersState[q.id].isCorrect = undefined;
+        answersState[q.id].selected = undefined;
+        answersState[q.id].inputText = "";
+      }
+      renderCurrentQuestion();
+      updateStatistics();
+      showToast('Kunci dibuka. Silakan pilih atau ketik ulang jawabanmu.');
+    }
+
+    function revealHint() {
+      const q = questions[currentIdx];
+      if (!answersState[q.id]) answersState[q.id] = {};
+      answersState[q.id].hintUsed = true;
+      renderCurrentQuestion();
+    }
+
+    function submitAnswer() {
+      const q = questions[currentIdx];
+      const state = answersState[q.id] || {};
+      
+      let displayMode = currentMode;
+      if (q.type === 'esai') displayMode = 'input';
+
+      if (displayMode === 'pg') {
+        if (!state.selected) {
+          showToast('Pilih salah satu opsi A, B, C, atau D terlebih dahulu.');
+          return;
+        }
+        state.isCorrect = state.selected === q.answer;
+      } else {
+        const txtInput = document.getElementById('text-input');
+        const textVal = txtInput ? txtInput.value.trim().toLowerCase() : "";
+        if (!textVal) {
+          showToast('Tulis jawabanmu terlebih dahulu sebelum memeriksa.');
+          return;
+        }
+
+        if (!answersState[q.id]) answersState[q.id] = {};
+        answersState[q.id].inputText = txtInput.value;
+
+        const matches = q.keywords.filter(kw => textVal.includes(kw.toLowerCase()));
+        const passing = q.type === 'esai' && q.keywords.length >= 3 ? 2 : 1;
+        state.isCorrect = matches.length >= passing;
+      }
+
+      answersState[q.id] = state;
+      renderCurrentQuestion();
+      updateStatistics();
+    }
+
+    function prevQuestion() {
+      if (currentIdx > 0) {
+        currentIdx--;
+        renderCurrentQuestion();
+      }
+    }
+
+    function nextQuestion() {
+      if (currentIdx < questions.length - 1) {
+        currentIdx++;
+        renderCurrentQuestion();
+      }
+    }
+
+    function updateStatistics() {
+      let correctCount = 0;
+      let incorrectCount = 0;
+      let hintCount = 0;
+      let answeredCount = 0;
+
+      questions.forEach(q => {
+        const state = answersState[q.id];
+        if (state && state.isCorrect !== undefined) {
+          answeredCount++;
+          if (state.isCorrect) correctCount++;
+          else incorrectCount++;
+        }
+        if (state && state.hintUsed) hintCount++;
+      });
+
+      const score = Math.round((correctCount / questions.length) * 100);
+
+      document.getElementById('stats-correct').textContent = correctCount;
+      document.getElementById('stats-incorrect').textContent = incorrectCount;
+      document.getElementById('stats-hint').textContent = hintCount;
+      document.getElementById('stats-score').textContent = score;
+
+      document.getElementById('m-correct').textContent = correctCount;
+      document.getElementById('m-incorrect').textContent = incorrectCount;
+      document.getElementById('m-score').textContent = score;
+
+      document.getElementById('progress-text').textContent = `${answeredCount}/${questions.length}`;
+      const percentage = Math.round((answeredCount / questions.length) * 100);
+      document.getElementById('progress-bar').style.width = `${percentage}%`;
+    }
+
+    function showToast(message) {
+      const oldToast = document.getElementById('custom-toast');
+      if (oldToast) oldToast.remove();
+
+      const toast = document.createElement('div');
+      toast.id = 'custom-toast';
+      toast.className = 'fixed bottom-6 left-1/2 -translate-x-1/2 px-4 py-2.5 rounded-xl text-xs font-medium bg-[#1C1F26] text-zinc-200 border border-[#272A34] shadow-xl z-50 fade-in';
+      toast.textContent = message;
+      
+      document.body.appendChild(toast);
+      setTimeout(() => {
+        if (toast && toast.parentNode) toast.remove();
+      }, 2800);
+    }
+
+    function openResetModal() {
+      const modal = document.getElementById('reset-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeResetModal() {
+      const modal = document.getElementById('reset-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function confirmResetExam() {
+      closeResetModal();
+      answersState = {};
+      currentIdx = 0;
+      secondsElapsed = 0;
+      renderQuestionGrid();
+      renderCurrentQuestion();
+      updateStatistics();
+      showToast('Sesi ujian berhasil direset.');
+    }
+
+    window.onload = initApp;
+  </script>
+</body>
+</html>
